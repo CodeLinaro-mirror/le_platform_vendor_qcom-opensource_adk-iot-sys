@@ -34,7 +34,7 @@
 #include <string>
 #include <thread>
 
-#include "utils/log.h"
+#include "adk/log.h"
 
 #include "adk_ipc/adk_ipc.h"
 #include "iot/server/controller.h"
@@ -63,7 +63,7 @@ static bool startIoTSys() {
         adk::iotivity_iotsys::IoTivityStack(OC::ModeType::Both)};
     OCStackResult result = iotivity_stack.start();
     if (result != OC_STACK_OK) {
-        LogError("startIoTSys: Failed to init IoTivity Stack: %d", result);
+        ADK_LOG_ERROR("startIoTSys: Failed to init IoTivity Stack: %d", result);
         return false;
     }
 
@@ -71,12 +71,12 @@ static bool startIoTSys() {
         std::make_unique<adk::iotivity_iotsys::Controller>("qti.d.iotsys", "IoTSys Server");
     result = server_controller->init();
     if (result != OC_STACK_OK) {
-        LogError("startIoTSys: Failed to start Servers: %d", result);
+        ADK_LOG_ERROR("startIoTSys: Failed to start Servers: %d", result);
         return false;
     }
 
     if (!adk::iotivity_iotsys::AdkIpc::getInstance()->Start()) {
-        LogError("startIoTSys: Failed to start IPC");
+        ADK_LOG_ERROR("startIoTSys: Failed to start IPC");
         return false;
     }
 
@@ -92,7 +92,7 @@ static bool startIoTSys() {
                     // spurious wakeup, ignore
                     continue;
                 }
-                LogError("Error on sigwaitinfo errno %d %s, retrying", errno,
+                ADK_LOG_ERROR("Error on sigwaitinfo errno %d %s, retrying", errno,
                     strerror(errno));
                 tries++;
                 std::this_thread::sleep_for(std::chrono::seconds(1));
@@ -101,11 +101,11 @@ static bool startIoTSys() {
             }
         } while (tries < 5);
         if (sig < 0) {
-            LogError("Error waiting signal, exiting");
+            ADK_LOG_ERROR("Error waiting signal, exiting");
             return false;
         }
     } while ((sig != SIGTERM) && (sig != SIGINT) && (sig != SIGHUP));
-    LogDebug("exit signal wait");
+    ADK_LOG_DEBUG("exit signal wait");
 
     return true;
 }

@@ -61,15 +61,15 @@ class BluetoothSettingsHandler : public BluetoothSettingsListener {
     // listeners
     void btAdapterState(bool enabled) override;
     void btDeviceDiscoverabilityStateChanged(bool discoverable) override;
-    void btDeviceConnectionStateChanged(std::string name,
-        std::string address, bool connected) override;
-    void scanResult(std::string name, std::string address) override;
+    void btDeviceConnectionStateChanged(const std::string& name,
+        const std::string& address, bool connected) override;
+    void scanResult(const std::string& name, const std::string& address) override;
     void pairedDevices(std::map<std::string, std::string> paired_devices) override;
-    void btDevicePairStateChanged(std::string name, std::string address,
+    void btDevicePairStateChanged(const std::string& name, const std::string& address,
         bool paired) override;
-    void btScanStopped(std::string status) override;
-    void btPairedListCleared(std::string status) override;
-    void btError(std::string address, std::string status) override;
+    void btScanStopped(const std::string& status) override;
+    void btPairedListCleared(const std::string& status) override;
+    void btError(const std::string& address, const std::string& status) override;
 
  private:
     AdkIpc* adk_ipc_;

@@ -68,6 +68,14 @@ struct ResourceServerCallbacks {
         PostCb enable_voice_ui_client_post;
         PostCb start_avs_onboarding_post;
     } voice_ui;
+    struct {
+        GetCb get;
+        PostCb enable_zb_adapter_post;
+        PostCb form_zb_network_post;
+        PostCb join_zb_network_post;
+        PostCb set_zb_friendly_name_post;
+        PostCb start_zb_joining_post;
+    } zigbee;
 };
 
 class ResourceServer {
@@ -78,6 +86,7 @@ class ResourceServer {
     OCStackResult notifyNetwork(const OC::OCRepresentation& rep);
     OCStackResult notifySystem(const OC::OCRepresentation& rep);
     OCStackResult notifyVoiceUI(const OC::OCRepresentation& rep);
+    OCStackResult notifyZigbee(const OC::OCRepresentation& rep);
 
  private:
     std::unique_ptr<BaseResourceServer> bluetooth_res_server_;
@@ -103,6 +112,13 @@ class ResourceServer {
     std::unique_ptr<BaseResourceServer> voice_ui_res_server_;
     std::unique_ptr<BaseResourceServer> enable_voice_ui_client_res_server_;
     std::unique_ptr<BaseResourceServer> start_avs_onboarding_res_server_;
+
+    std::unique_ptr<BaseResourceServer> zigbee_res_server_;
+    std::unique_ptr<BaseResourceServer> enable_zb_adapter_res_server_;
+    std::unique_ptr<BaseResourceServer> form_zb_network_res_server_;
+    std::unique_ptr<BaseResourceServer> join_zb_network_res_server_;
+    std::unique_ptr<BaseResourceServer> set_zb_friendly_name_res_server_;
+    std::unique_ptr<BaseResourceServer> start_zb_joining_res_server_;
 };
 }  // namespace iotivity_iotsys
 }  // namespace adk

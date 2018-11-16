@@ -29,28 +29,27 @@
 
 #include "iot/server/system_settings_handler.h"
 
+#include "adk/log.h"
 #include "adk_ipc/adk_ipc.h"
 #include "iot/server/controller.h"
-#include "utils/log.h"
 
 namespace adk {
 namespace iotivity_iotsys {
 
-#if defined(IOTSYS_CONFIG_FILENAME)
-const char kConfigSettingsDatabaseFilePath[] = IOTSYS_CONFIG_FILENAME;
+#if defined(DEVICE_CONFIG_FILENAME)
+const char kConfigSettingsDatabaseFilePath[] = DEVICE_CONFIG_FILENAME;
 #else
-const char kConfigSettingsDatabaseFilePath[] = IOTSYS_DB_PATH;
+const char kConfigSettingsDatabaseFilePath[] = "/data/adk.device.db";
 #endif
 
-const char kFirmwareVer[] = "vipertooth-v1.0";
 const int kSystemSettingsDummyNumber = 100;
 
 SystemSettingsHandler::SystemSettingsHandler(Controller* controller)
     : adk_ipc_(AdkIpc::getInstance()), controller_(controller) {
     config_ = adk::config::Config::Create(kConfigSettingsDatabaseFilePath);
-    LogInfo("SystemSettingsHandler::SystemSettingsHandler");
+    ADK_LOG_INFO("SystemSettingsHandler::SystemSettingsHandler");
     if (!config_) {
-        LogError(
+        ADK_LOG_ERROR(
             "SystemSettingsHandler: Failed to initialize the SystemSettings config "
             "database: %s",
             kConfigSettingsDatabaseFilePath);
@@ -59,63 +58,74 @@ SystemSettingsHandler::SystemSettingsHandler(Controller* controller)
 
 std::tuple<OCEntityHandlerResult, OCRepresentation>
 SystemSettingsHandler::getSystemSettings() {
-    LogInfo("SystemSettingsHandler::getSystemSettings");
+    ADK_LOG_INFO("SystemSettingsHandler::getSystemSettings");
 
     SystemServerAttr attr;
     OCRepresentation rep;
     std::string device_friendly_name;
-    if (!config_->Read(&device_friendly_name,
-            "iotsys.settings.system.devicefriendlyname")) {
-        LogError("SystemSettingsHandler::getSystemSettings device_friendly_name- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&device_friendly_name, "device.friendly_name")) {
+        attr.setDeviceFriendlyName(device_friendly_name);
+    }
+
+    std::string firmware_version;
+    if (config_->Read(&firmware_version, "device.firmware_version")) {
+        attr.setFirmwareVersion(firmware_version);
+    }
+
+    std::string manufacturer;
+    if (config_->Read(&manufacturer, "device.manufacturer_name")) {
+        attr.setManufacturer(manufacturer);
+    }
+
+    std::string model_name;
+    if (config_->Read(&model_name, "device.model")) {
+        attr.setModel(model_name);
     }
 
     BatteryStatusServerAttr bat_attr;
     bat_attr.setBatteryPowered(true);
-    bat_attr.setChargeLevel(kSystemSettingsDummyNumber);           // percentage
+    bat_attr.setChargeLevel(kSystemSettingsDummyNumber);        // percentage
     bat_attr.setTimeTillDischarge(kSystemSettingsDummyNumber);  // seconds
     attr.setBatteryStatus(bat_attr);
-    attr.setDeviceFriendlyName(device_friendly_name);
-    attr.setFirmwareVersion(kFirmwareVer);
-    attr.setManufacturer("");
-    attr.setModel("");
 
     return std::make_tuple(OC_EH_OK, attr.pack());
 }
 
 OCEntityHandlerResult SystemSettingsHandler::postSystemSettings(SystemServerAttr attr) {
-    LogInfo("SystemSettingsHandler::postSystemSettings");
+    ADK_LOG_INFO("SystemSettingsHandler::postSystemSettings");
 
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
-    if (unpacked.find(std::string(kDeviceFriendlyName)) != unpacked.end()) {
-        LogError("SystemSettingsHandler::postSystemSettings DeviceFriendlyName attribute not found");
+    if (unpacked.find(std::string(kDeviceFriendlyName)) == unpacked.end()) {
+        ADK_LOG_ERROR("SystemSettingsHandler::postSystemSettings DeviceFriendlyName attribute not found");
         return OC_EH_BAD_REQ;
     }
     std::string device_friendly_name = attr.getDeviceFriendlyName();
     if (device_friendly_name.empty()) {
-        LogError("INVALID REQUEST");
+        ADK_LOG_ERROR("INVALID REQUEST");
         return OC_EH_BAD_REQ;
     }
-    if (!config_->Write(device_friendly_name, "iotsys.settings.system.devicefriendlyname")) {
-       LogError("SystemSettingsHandler::postSystemSettings device_friendly_name- "
-                "Error Writing Database");
-       return OC_EH_ERROR;
+    if (!config_->Write(device_friendly_name, "device.friendly_name")) {
+        ADK_LOG_ERROR(
+            "SystemSettingsHandler::postSystemSettings device_friendly_name- "
+            "Error Writing Database");
     }
     if (!adk_ipc_->deviceFriendlyNameChanged(device_friendly_name)) {
-        LogError("SystemSettingsHandler::PostSystemSettings Failed to send deviceFriendlyNameChanged signal");
+        ADK_LOG_ERROR("SystemSettingsHandler::PostSystemSettings Failed to send deviceFriendlyNameChanged signal");
         return OC_EH_ERROR;
     }
-    controller_->notifySystemSettings(attr.pack());
+    SystemServerAttr notification_attr;
+    notification_attr.setDeviceFriendlyName(device_friendly_name);
+    controller_->notifySystemSettings(notification_attr.pack());
     return OC_EH_OK;
 }
 
 OCEntityHandlerResult SystemSettingsHandler::factoryReset() {
-    LogInfo("SystemSettingsHandler::factoryReset");
+    ADK_LOG_INFO("SystemSettingsHandler::factoryReset");
     return OC_EH_OK;
 }
 
 OCEntityHandlerResult SystemSettingsHandler::restart() {
-    LogInfo("SystemSettingsHandler::restart");
+    ADK_LOG_INFO("SystemSettingsHandler::restart");
     return OC_EH_OK;
 }
 

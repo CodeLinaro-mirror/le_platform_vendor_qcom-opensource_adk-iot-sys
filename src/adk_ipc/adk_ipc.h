@@ -72,7 +72,7 @@ class AdkIpc {
     bool setSelectedTTSProvider(const std::string& tts_provider);
     bool setSelectedNLUProvider(const std::string& nlu_provider);
 
-    bool enableVoiceUIClient(const std::string& client, bool enable);
+    bool enableVoiceUIClient(const std::string& client, bool enable, bool wakeword_status);
     bool startOnboarding(const std::string& client);
 
     // Bluetooth settings
@@ -85,7 +85,7 @@ class AdkIpc {
     bool connectBtDevice(const std::string& address);
     bool disconnectBtDevice(const std::string& address);
     bool clearPairedBtDevices();
-    bool enterBtDiscoveryMode(int timeoutSecs);
+    bool enterBtDiscoveryMode(int timeout_secs);
     bool getBtAdapterState();
     bool cancelBtDiscoveryMode();
 
@@ -111,7 +111,7 @@ class AdkIpc {
     void btAdapterState(adk::msg::AdkMessage message);
 
     void voiceUIDbUpdated(adk::msg::AdkMessage message);
-    void avsOnBoardingError(adk::msg::AdkMessage message);
+    void avsOnboardingError(adk::msg::AdkMessage message);
     void authenticateAvs(adk::msg::AdkMessage message);
 
     // listeners

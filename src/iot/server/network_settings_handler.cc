@@ -35,19 +35,19 @@
 #include <sys/ioctl.h>
 
 #include "iot/server/controller.h"
-#include "utils/log.h"
+#include "adk/log.h"
 
 namespace adk {
 namespace iotivity_iotsys {
 
 NetworkSettingsHandler::NetworkSettingsHandler(Controller* controller)
     : controller_(controller) {
-    LogInfo("NetworkSettingsHandler::NetworkSettingsHandler");
+    ADK_LOG_INFO("NetworkSettingsHandler::NetworkSettingsHandler");
 }
 
 void NetworkSettingsHandler::getNetworkSettings(
     NetworkServerAttr* attr, OCEntityHandlerResult* result) {
-    LogInfo("NetworkSettingsHandler::getNetworkSettings");
+    ADK_LOG_INFO("NetworkSettingsHandler::getNetworkSettings");
 
     AccessPointServerAttr access_point;
     NetworkInterfaceServerAttr ethernet_adapter;
@@ -60,7 +60,7 @@ void NetworkSettingsHandler::getNetworkSettings(
 }
 
 void NetworkSettingsHandler::wifiConnected(std::string ssid, std::string rssi) {
-    LogInfo("NetworkSettingsHandler::wifiConnected");
+    ADK_LOG_INFO("NetworkSettingsHandler::wifiConnected");
     NetworkServerAttr attr;
     OCEntityHandlerResult result = OC_EH_OK;
     AccessPointServerAttr access_point;
@@ -77,7 +77,7 @@ void NetworkSettingsHandler::wifiConnected(std::string ssid, std::string rssi) {
 }
 
 void NetworkSettingsHandler::wifiDisconnected() {
-    LogInfo("NetworkSettingsHandler::wifiDisconnected");
+    ADK_LOG_INFO("NetworkSettingsHandler::wifiDisconnected");
     OCEntityHandlerResult result = OC_EH_OK;
     NetworkServerAttr attr;
     getNetworkSettings(&attr, &result);
@@ -88,7 +88,7 @@ void NetworkSettingsHandler::getSSIDAndRSSI(const std::string& iface,
     std::string* ssid,
     std::string* rssi,
     OCEntityHandlerResult* result) {
-    LogInfo("getSSIDAndRSSI interface %s", iface.c_str());
+    ADK_LOG_INFO("getSSIDAndRSSI interface %s", iface.c_str());
     int sockfd;
     char* id;
     id = new char[IW_ESSID_MAX_SIZE + 1];
@@ -103,7 +103,7 @@ void NetworkSettingsHandler::getSSIDAndRSSI(const std::string& iface,
         *result = OC_EH_ERROR;
         *ssid = "";
         *rssi = "";
-        LogError("getSSIDAndRSSI Cannot open socket errno = %d, err desp: %s", errno, strerror(errno));
+        ADK_LOG_ERROR("getSSIDAndRSSI Cannot open socket errno = %d, err desp: %s", errno, strerror(errno));
 
         return;
     }
@@ -113,7 +113,7 @@ void NetworkSettingsHandler::getSSIDAndRSSI(const std::string& iface,
         *result = OC_EH_ERROR;
         *ssid = "";
         *rssi = "";
-        LogError("getSSIDAndRSSI Get ESSID ioctl failed errno = %d, err descp: %s", errno, strerror(errno));
+        ADK_LOG_ERROR("getSSIDAndRSSI Get ESSID ioctl failed errno = %d, err descp: %s", errno, strerror(errno));
         close(sockfd);
         return;
     }
@@ -126,7 +126,7 @@ void NetworkSettingsHandler::getSSIDAndRSSI(const std::string& iface,
 
     if (ioctl(sockfd, SIOCGIWSTATS, &wreq) == -1) {
         *rssi = "";
-        LogError("getSSIDAndRSSI Invalid interface %s", iface.c_str());
+        ADK_LOG_ERROR("getSSIDAndRSSI Invalid interface %s", iface.c_str());
     } else if (((static_cast<iw_statistics*>(wreq.u.data.pointer))->qual.updated & IW_QUAL_DBM) > 0) {
         int level = (static_cast<iw_statistics*>(wreq.u.data.pointer))->qual.level - 256;
         *rssi = std::to_string(level);
@@ -143,7 +143,7 @@ void NetworkSettingsHandler::getMACAddress(const std::string& iface,
     if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) == -1) {
         *result = OC_EH_ERROR;
         *mac_address = "";
-        LogError("getMACAddress couldnt open socket Invalid interface %s", iface.c_str());
+        ADK_LOG_ERROR("getMACAddress couldnt open socket Invalid interface %s", iface.c_str());
         return;
     }
     struct ifreq ifr;
@@ -153,7 +153,7 @@ void NetworkSettingsHandler::getMACAddress(const std::string& iface,
     if (ioctl(sockfd, SIOCGIFHWADDR, &ifr) == -1) {
         *result = OC_EH_ERROR;
         *mac_address = "";
-        LogError("getMACAddress ioctl failed Invalid interface %s", iface.c_str());
+        ADK_LOG_ERROR("getMACAddress ioctl failed Invalid interface %s", iface.c_str());
     } else {
         for (unsigned int i = 0; i < 6; i++) {
             mac_unformatted[i] = ifr.ifr_hwaddr.sa_data[i];
@@ -174,7 +174,7 @@ void NetworkSettingsHandler::getIPAddress(const std::string& iface,
     if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) == -1) {
         *result = OC_EH_ERROR;
         *ip_address = "";
-        LogError("getIPAddress couldnt open socket Invalid interface %s", iface.c_str());
+        ADK_LOG_ERROR("getIPAddress couldnt open socket Invalid interface %s", iface.c_str());
         return;
     }
     struct ifreq ifr;
@@ -183,7 +183,7 @@ void NetworkSettingsHandler::getIPAddress(const std::string& iface,
 
     if (ioctl(sockfd, SIOCGIFADDR, &ifr) == -1) {
         *result = OC_EH_ERROR;
-        LogError("getIPAddress ioctl failed Invalid interface %s", iface.c_str());
+        ADK_LOG_ERROR("getIPAddress ioctl failed Invalid interface %s", iface.c_str());
     } else {
         struct sockaddr_in* ipaddr;
         ipaddr = reinterpret_cast<struct sockaddr_in*>(&ifr.ifr_addr);
@@ -192,7 +192,7 @@ void NetworkSettingsHandler::getIPAddress(const std::string& iface,
         } else {
             *result = OC_EH_ERROR;
             *ip_address = "";
-            LogError("getIPAddress inet_ntop failed err desp: %s", strerror(errno));
+            ADK_LOG_ERROR("getIPAddress inet_ntop failed err desp: %s", strerror(errno));
         }
     }
     close(sockfd);
@@ -203,7 +203,7 @@ void NetworkSettingsHandler::getNetworkInfo(
     NetworkInterfaceServerAttr* wifi_adapter,
     AccessPointServerAttr* accessPointAttr,
     OCEntityHandlerResult* result) {
-    LogInfo("NetworkSettingsHandler::getNetworkInfo");
+    ADK_LOG_INFO("NetworkSettingsHandler::getNetworkInfo");
 
     eth_adapter->setConnectedState(false);
     wifi_adapter->setConnectedState(false);
@@ -211,7 +211,7 @@ void NetworkSettingsHandler::getNetworkInfo(
     struct ifaddrs *addrs, *tmp;
 
     if (getifaddrs(&addrs) == -1) {
-        LogError("NetworkSettingsHandler::getNetworkInfo coudln't get interface addresses");
+        ADK_LOG_ERROR("NetworkSettingsHandler::getNetworkInfo coudln't get interface addresses");
         *result = OC_EH_ERROR;
         return;
     }
@@ -234,7 +234,7 @@ void NetworkSettingsHandler::getNetworkInfo(
             strncpy(pwrq.ifr_name, tmp->ifa_name, IFNAMSIZ);
 
             if ((sockfd = socket(AF_INET, SOCK_STREAM, 0)) == -1) {
-                LogError("getNetworkInfo couldnt open socket Invalid interface");
+                ADK_LOG_ERROR("getNetworkInfo couldnt open socket Invalid interface");
                 *result = OC_EH_ERROR;
                 return;
             }
@@ -254,7 +254,7 @@ void NetworkSettingsHandler::getNetworkInfo(
                     eth_adapter->setConnectedState(!ip_address.empty());
                     eth_adapter->setMacAddress(mac_address);
                 } else {
-                    LogInfo("NetworkSettingsHandler::getNetworkInfo Unknown wired interface %s ", iface.c_str());
+                    ADK_LOG_INFO("NetworkSettingsHandler::getNetworkInfo Unknown wired interface %s ", iface.c_str());
                 }
             } else {
                 // wireless
@@ -274,7 +274,7 @@ void NetworkSettingsHandler::getNetworkInfo(
                         accessPointAttr->setRSSI(rssi);
                     }
                 } else {
-                    LogInfo("NetworkSettingsHandler::getNetworkInfo Unknown wireless interface %s ", iface.c_str());
+                    ADK_LOG_INFO("NetworkSettingsHandler::getNetworkInfo Unknown wireless interface %s ", iface.c_str());
                 }
             }
 

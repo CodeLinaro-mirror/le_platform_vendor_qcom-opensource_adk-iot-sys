@@ -29,28 +29,27 @@
 
 #include "iot/server/bluetooth_settings_handler.h"
 
+#include "adk/log.h"
 #include "adk_ipc/adk_ipc.h"
 #include "iot/server/controller.h"
-#include "utils/log.h"
 
 namespace adk {
 namespace iotivity_iotsys {
 
 BluetoothSettingsHandler::BluetoothSettingsHandler(Controller* controller)
     : adk_ipc_(AdkIpc::getInstance()), controller_(controller) {
-    LogInfo("BluetoothSettingsHandler::BluetoothSettingsHandler");
+    ADK_LOG_INFO("BluetoothSettingsHandler::BluetoothSettingsHandler");
     adk_ipc_->registerBluetoothSettingsListener(this);
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::enable(EnableBtAdapterInServerAttr attr) {
-    LogInfo("BluetoothSettingsHandler::enable");
+    ADK_LOG_INFO("BluetoothSettingsHandler::enable");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
     if (unpacked.find(std::string(kAdapterState)) == unpacked.end()) {
-        LogError("BluetoothSettingsHandler::enable adapter state attribute not found");
+        ADK_LOG_ERROR("BluetoothSettingsHandler::enable adapter state attribute not found");
         return OC_EH_BAD_REQ;
     }
-    bool adapter_state = attr.getAdapterState();
-    if (!adk_ipc_->enableBt(adapter_state)) {
+    if (!adk_ipc_->enableBt(attr.getAdapterState())) {
         return OC_EH_ERROR;
     }
 
@@ -58,7 +57,7 @@ OCEntityHandlerResult BluetoothSettingsHandler::enable(EnableBtAdapterInServerAt
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::startScan() {
-    LogInfo("BluetoothSettingsHandler::startScan");
+    ADK_LOG_INFO("BluetoothSettingsHandler::startScan");
     if (!adk_ipc_->startBtScan()) {
         return OC_EH_ERROR;
     }
@@ -66,7 +65,7 @@ OCEntityHandlerResult BluetoothSettingsHandler::startScan() {
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::stopScan() {
-    LogInfo("BluetoothSettingsHandler::stopScan");
+    ADK_LOG_INFO("BluetoothSettingsHandler::stopScan");
     if (!adk_ipc_->stopBtScan()) {
         return OC_EH_ERROR;
     }
@@ -74,14 +73,15 @@ OCEntityHandlerResult BluetoothSettingsHandler::stopScan() {
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::pair(AddressInServerAttr attr) {
-    LogInfo("BluetoothSettingsHandler::pair");
+    ADK_LOG_INFO("BluetoothSettingsHandler::pair");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
     if (unpacked.find(std::string(kAddress)) == unpacked.end()) {
-        LogError("BluetoothSettingsHandler::pair address attribute not found");
+        ADK_LOG_ERROR("BluetoothSettingsHandler::pair address attribute not found");
         return OC_EH_BAD_REQ;
     }
     std::string address{attr.getAddress()};
     if (address.empty()) {
+        ADK_LOG_ERROR("BluetoothSettingsHandler::pair Empty Address");
         return OC_EH_BAD_REQ;
     }
     if (!adk_ipc_->pairBtDevice(address)) {
@@ -92,14 +92,15 @@ OCEntityHandlerResult BluetoothSettingsHandler::pair(AddressInServerAttr attr) {
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::unpair(AddressInServerAttr attr) {
-    LogInfo("BluetoothSettingsHandler::unpair");
+    ADK_LOG_INFO("BluetoothSettingsHandler::unpair");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
     if (unpacked.find(std::string(kAddress)) == unpacked.end()) {
-        LogError("BluetoothSettingsHandler::unpair address attribute not found");
+        ADK_LOG_ERROR("BluetoothSettingsHandler::unpair address attribute not found");
         return OC_EH_BAD_REQ;
     }
     std::string address{attr.getAddress()};
     if (address.empty()) {
+        ADK_LOG_ERROR("BluetoothSettingsHandler::unpair Empty Address");
         return OC_EH_BAD_REQ;
     }
     if (!adk_ipc_->unpairBtDevice(address)) {
@@ -110,14 +111,15 @@ OCEntityHandlerResult BluetoothSettingsHandler::unpair(AddressInServerAttr attr)
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::connect(AddressInServerAttr attr) {
-    LogInfo("BluetoothSettingsHandler::connect");
+    ADK_LOG_INFO("BluetoothSettingsHandler::connect");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
     if (unpacked.find(std::string(kAddress)) == unpacked.end()) {
-        LogError("BluetoothSettingsHandler::connect address attribute not found");
+        ADK_LOG_ERROR("BluetoothSettingsHandler::connect address attribute not found");
         return OC_EH_BAD_REQ;
     }
     std::string address{attr.getAddress()};
     if (address.empty()) {
+        ADK_LOG_ERROR("BluetoothSettingsHandler::connect Empty Address");
         return OC_EH_BAD_REQ;
     }
     if (!adk_ipc_->connectBtDevice(address)) {
@@ -128,14 +130,15 @@ OCEntityHandlerResult BluetoothSettingsHandler::connect(AddressInServerAttr attr
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::disconnect(AddressInServerAttr attr) {
-    LogInfo("BluetoothSettingsHandler::disconnect");
+    ADK_LOG_INFO("BluetoothSettingsHandler::disconnect");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
     if (unpacked.find(std::string(kAddress)) == unpacked.end()) {
-        LogError("BluetoothSettingsHandler::disconnect address attribute not found");
+        ADK_LOG_ERROR("BluetoothSettingsHandler::disconnect address attribute not found");
         return OC_EH_BAD_REQ;
     }
     std::string address{attr.getAddress()};
     if (address.empty()) {
+        ADK_LOG_ERROR("BluetoothSettingsHandler::disconnect Empty Address");
         return OC_EH_BAD_REQ;
     }
     if (!adk_ipc_->disconnectBtDevice(address)) {
@@ -146,7 +149,7 @@ OCEntityHandlerResult BluetoothSettingsHandler::disconnect(AddressInServerAttr a
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::clearPairedList() {
-    LogInfo("BluetoothSettingsHandler::clearPairedList");
+    ADK_LOG_INFO("BluetoothSettingsHandler::clearPairedList");
     if (!adk_ipc_->clearPairedBtDevices()) {
         return OC_EH_ERROR;
     }
@@ -154,7 +157,7 @@ OCEntityHandlerResult BluetoothSettingsHandler::clearPairedList() {
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::getPairedDevices() {
-    LogInfo("BluetoothSettingsHandler::getPairedDevices");
+    ADK_LOG_INFO("BluetoothSettingsHandler::getPairedDevices");
     if (!adk_ipc_->getPairedBtDevices()) {
         return OC_EH_ERROR;
     }
@@ -162,10 +165,10 @@ OCEntityHandlerResult BluetoothSettingsHandler::getPairedDevices() {
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::enterDiscoveryMode(TimeoutSecInServerAttr attr) {
-    LogInfo("BluetoothSettingsHandler::enterDiscoveryMode");
+    ADK_LOG_INFO("BluetoothSettingsHandler::enterDiscoveryMode");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
     if (unpacked.find(std::string(kTimeoutSecs)) == unpacked.end()) {
-        LogError("BluetoothSettingsHandler::enterDiscoveryMode timeout attribute not found");
+        ADK_LOG_ERROR("BluetoothSettingsHandler::enterDiscoveryMode timeout attribute not found");
         return OC_EH_BAD_REQ;
     }
     int timeout_secs = attr.getTimeoutSecs();
@@ -180,7 +183,7 @@ OCEntityHandlerResult BluetoothSettingsHandler::enterDiscoveryMode(TimeoutSecInS
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::getBtAdapterState() {
-    LogInfo("BluetoothSettingsHandler::getBtAdapterState");
+    ADK_LOG_INFO("BluetoothSettingsHandler::getBtAdapterState");
     if (!adk_ipc_->getBtAdapterState()) {
         return OC_EH_ERROR;
     }
@@ -188,7 +191,7 @@ OCEntityHandlerResult BluetoothSettingsHandler::getBtAdapterState() {
 }
 
 OCEntityHandlerResult BluetoothSettingsHandler::cancelDiscoveryMode() {
-    LogInfo("BluetoothSettingsHandler::cancelDiscoveryMode");
+    ADK_LOG_INFO("BluetoothSettingsHandler::cancelDiscoveryMode");
     if (!adk_ipc_->cancelBtDiscoveryMode()) {
         return OC_EH_ERROR;
     }
@@ -196,7 +199,7 @@ OCEntityHandlerResult BluetoothSettingsHandler::cancelDiscoveryMode() {
 }
 
 void BluetoothSettingsHandler::btAdapterState(bool enabled) {
-    LogInfo("BluetoothSettingsHandler::btAdapterState : %d", enabled);
+    ADK_LOG_INFO("BluetoothSettingsHandler::btAdapterState : %d", enabled);
 
     BluetoothServerAttr attr;
     if (enabled) {
@@ -209,7 +212,7 @@ void BluetoothSettingsHandler::btAdapterState(bool enabled) {
 
 void BluetoothSettingsHandler::btDeviceDiscoverabilityStateChanged(
     bool discoverable) {
-    LogInfo("BluetoothSettingsHandler::btDeviceDiscoverabilityStateChanged %d",
+    ADK_LOG_INFO("BluetoothSettingsHandler::btDeviceDiscoverabilityStateChanged %d",
         discoverable);
 
     BluetoothServerAttr attr;
@@ -223,8 +226,8 @@ void BluetoothSettingsHandler::btDeviceDiscoverabilityStateChanged(
 }
 
 void BluetoothSettingsHandler::btDeviceConnectionStateChanged(
-    std::string name, std::string address, bool connected) {
-    LogInfo("BluetoothSettingsHandler::btDeviceConnectionStateChanged %s: %s: %d",
+    const std::string& name, const std::string& address, bool connected) {
+    ADK_LOG_INFO("BluetoothSettingsHandler::btDeviceConnectionStateChanged %s: %s: %d",
         name.c_str(), address.c_str(), connected);
 
     BluetoothServerAttr btser_attr;
@@ -236,8 +239,8 @@ void BluetoothSettingsHandler::btDeviceConnectionStateChanged(
     controller_->notifyBluetoothSettings(btser_attr.pack());
 }
 
-void BluetoothSettingsHandler::scanResult(std::string name, std::string address) {
-    LogInfo("BluetoothSettingsHandler::scanResult %s: %s", name.c_str(), address.c_str());
+void BluetoothSettingsHandler::scanResult(const std::string& name, const std::string& address) {
+    ADK_LOG_INFO("BluetoothSettingsHandler::scanResult %s: %s", name.c_str(), address.c_str());
 
     BluetoothServerAttr btser_attr;
     BtDeviceServerAttr attr;
@@ -249,7 +252,7 @@ void BluetoothSettingsHandler::scanResult(std::string name, std::string address)
 
 void BluetoothSettingsHandler::pairedDevices(
     std::map<std::string, std::string> paired_devices) {
-    LogInfo("BluetoothSettingsHandler::pairedDevices");
+    ADK_LOG_INFO("BluetoothSettingsHandler::pairedDevices");
 
     BluetoothServerAttr attr;
     std::vector<BtDeviceServerAttr> paired_bt_devices;
@@ -264,9 +267,9 @@ void BluetoothSettingsHandler::pairedDevices(
     controller_->notifyBluetoothSettings(attr.pack());
 }
 
-void BluetoothSettingsHandler::btDevicePairStateChanged(std::string name,
-    std::string address, bool paired) {
-    LogInfo("BluetoothSettingsHandler::btDevicePairStateChanged %s: %s: %d",
+void BluetoothSettingsHandler::btDevicePairStateChanged(const std::string& name,
+    const std::string& address, bool paired) {
+    ADK_LOG_INFO("BluetoothSettingsHandler::btDevicePairStateChanged %s: %s: %d",
         name.c_str(), address.c_str(), paired);
 
     BluetoothServerAttr btser_attr;
@@ -278,8 +281,8 @@ void BluetoothSettingsHandler::btDevicePairStateChanged(std::string name,
     controller_->notifyBluetoothSettings(btser_attr.pack());
 }
 
-void BluetoothSettingsHandler::btScanStopped(std::string status) {
-    LogInfo("BluetoothSettingsHandler::btScanStopped status:%s", status.c_str());
+void BluetoothSettingsHandler::btScanStopped(const std::string& status) {
+    ADK_LOG_INFO("BluetoothSettingsHandler::btScanStopped status:%s", status.c_str());
 
     BluetoothServerAttr btser_attr;
     BtSignalServerAttr attr;
@@ -289,8 +292,8 @@ void BluetoothSettingsHandler::btScanStopped(std::string status) {
     controller_->notifyBluetoothSettings(btser_attr.pack());
 }
 
-void BluetoothSettingsHandler::btPairedListCleared(std::string status) {
-    LogInfo("BluetoothSettingsHandler::btPairedListCleared %s", status.c_str());
+void BluetoothSettingsHandler::btPairedListCleared(const std::string& status) {
+    ADK_LOG_INFO("BluetoothSettingsHandler::btPairedListCleared %s", status.c_str());
 
     BluetoothServerAttr btser_attr;
     BtSignalServerAttr attr;
@@ -300,8 +303,8 @@ void BluetoothSettingsHandler::btPairedListCleared(std::string status) {
     controller_->notifyBluetoothSettings(btser_attr.pack());
 }
 
-void BluetoothSettingsHandler::btError(std::string address, std::string status) {
-    LogInfo("BluetoothSettingsHandler::btError addr:%s status:%s",
+void BluetoothSettingsHandler::btError(const std::string& address, const std::string& status) {
+    ADK_LOG_INFO("BluetoothSettingsHandler::btError addr:%s status:%s",
         address.c_str(), status.c_str());
 
     BluetoothServerAttr btser_attr;

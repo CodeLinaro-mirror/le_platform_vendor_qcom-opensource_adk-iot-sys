@@ -544,6 +544,31 @@ class EnableBtAdapterInServerAttr {
     bool adapter_state_;
 };
 
+class EnableZbAdapterInServerAttr {
+ public:
+    bool getAdapterState() const {
+        return adapter_state_;
+    }
+
+    void setAdapterState(bool adapter_state) {
+        adapter_state_ = adapter_state;
+        packed_attributes_.emplace(kAdapterState);
+    }
+
+    std::unordered_set<std::string> unpackedAttributes() {
+        return unpacked_attributes_;
+    }
+
+    OCRepresentation pack() const;
+    void unpack(const OCRepresentation& rep);
+
+ private:
+    std::unordered_set<std::string> packed_attributes_;
+    std::unordered_set<std::string> unpacked_attributes_;
+
+    bool adapter_state_;
+};
+
 class NetworkInterfaceServerAttr {
  public:
     std::string getIPAddress() const {
@@ -643,6 +668,10 @@ class SelectClientInServerAttr {
         return enable_;
     }
 
+    bool getWakewordStatus() const {
+        return wakeword_status_;
+    }
+
     void setClient(std::string client) {
         client_ = std::move(client);
         packed_attributes_.emplace(kClient);
@@ -651,6 +680,11 @@ class SelectClientInServerAttr {
     void setEnable(bool enable) {
         enable_ = enable;
         packed_attributes_.emplace(kEnable);
+    }
+
+    void setWakewordStatus(bool wakeword_status) {
+        wakeword_status_ = wakeword_status;
+        packed_attributes_.emplace(kWakewordStatus);
     }
 
     std::unordered_set<std::string> unpackedAttributes() {
@@ -666,6 +700,42 @@ class SelectClientInServerAttr {
 
     std::string client_;
     bool enable_;
+    bool wakeword_status_;
+};
+
+class SetZbFriendlyNameInServerAttr {
+ public:
+    std::string getDeviceIdentifier() const {
+        return device_identifier_;
+    }
+
+    std::string getFriendlyName() const {
+        return friendly_name_;
+    }
+
+    void setDeviceIdentifier(std::string device_identifier) {
+        device_identifier_ = std::move(device_identifier);
+        packed_attributes_.emplace(kDeviceIdentifier);
+    }
+
+    void setFriendlyName(std::string friendly_name) {
+        friendly_name_ = std::move(friendly_name);
+        packed_attributes_.emplace(kFriendlyName);
+    }
+
+    std::unordered_set<std::string> unpackedAttributes() {
+        return unpacked_attributes_;
+    }
+
+    OCRepresentation pack() const;
+    void unpack(const OCRepresentation& rep);
+
+ private:
+    std::unordered_set<std::string> packed_attributes_;
+    std::unordered_set<std::string> unpacked_attributes_;
+
+    std::string device_identifier_;
+    std::string friendly_name_;
 };
 
 class SystemServerAttr {
@@ -817,6 +887,10 @@ class VoiceUIServerAttr {
         return avs_locale_;
     }
 
+    std::vector<std::string> getAVSLocaleList() const {
+        return avs_locale_list_;
+    }
+
     bool getAVSOnboarded() const {
         return avs_onboarded_;
     }
@@ -845,24 +919,36 @@ class VoiceUIServerAttr {
         return enable_avs_;
     }
 
+    bool getEnableAVSWakeword() const {
+        return enable_avs_wakeword_;
+    }
+
     bool getEnableCortana() const {
         return enable_cortana_;
+    }
+
+    bool getEnableCortanaWakeword() const {
+        return enable_cortana_wakeword_;
     }
 
     bool getEnableGVA() const {
         return enable_gva_;
     }
 
+    bool getEnableGVAWakeword() const {
+        return enable_gva_wakeword_;
+    }
+
     bool getEnableModular() const {
         return enable_modular_;
     }
 
-    bool getEnableVoiceUI() const {
-        return enable_voice_ui_;
+    bool getEnableModularWakeword() const {
+        return enable_modular_wakeword_;
     }
 
-    std::string getModularClientAlertFile() const {
-        return modular_client_alert_file_;
+    bool getEnableVoiceUI() const {
+        return enable_voice_ui_;
     }
 
     std::vector<std::string> getModularClientLanguages() const {
@@ -904,6 +990,11 @@ class VoiceUIServerAttr {
         packed_attributes_.emplace(kAVSLocale);
     }
 
+    void setAVSLocaleList(std::vector<std::string> avs_locale_list) {
+        avs_locale_list_ = std::move(avs_locale_list);
+        packed_attributes_.emplace(kAVSLocaleList);
+    }
+
     void setAVSOnboarded(bool avs_onboarded) {
         avs_onboarded_ = avs_onboarded;
         packed_attributes_.emplace(kAVSOnboarded);
@@ -939,9 +1030,19 @@ class VoiceUIServerAttr {
         packed_attributes_.emplace(kEnableAVS);
     }
 
+    void setEnableAVSWakeword(bool enable_avs_wakeword) {
+        enable_avs_wakeword_ = enable_avs_wakeword;
+        packed_attributes_.emplace(kEnableAVSWakeword);
+    }
+
     void setEnableCortana(bool enable_cortana) {
         enable_cortana_ = enable_cortana;
         packed_attributes_.emplace(kEnableCortana);
+    }
+
+    void setEnableCortanaWakeword(bool enable_cortana_wakeword) {
+        enable_cortana_wakeword_ = enable_cortana_wakeword;
+        packed_attributes_.emplace(kEnableCortanaWakeword);
     }
 
     void setEnableGVA(bool enable_gva) {
@@ -949,19 +1050,24 @@ class VoiceUIServerAttr {
         packed_attributes_.emplace(kEnableGVA);
     }
 
+    void setEnableGVAWakeword(bool enable_gva_wakeword) {
+        enable_gva_wakeword_ = enable_gva_wakeword;
+        packed_attributes_.emplace(kEnableGVAWakeword);
+    }
+
     void setEnableModular(bool enable_modular) {
         enable_modular_ = enable_modular;
         packed_attributes_.emplace(kEnableModular);
     }
 
+    void setEnableModularWakeword(bool enable_modular_wakeword) {
+        enable_modular_wakeword_ = enable_modular_wakeword;
+        packed_attributes_.emplace(kEnableModularWakeword);
+    }
+
     void setEnableVoiceUI(bool enable_voice_ui) {
         enable_voice_ui_ = enable_voice_ui;
         packed_attributes_.emplace(kEnableVoiceUI);
-    }
-
-    void setModularClientAlertFile(std::string modular_client_alert_file) {
-        modular_client_alert_file_ = std::move(modular_client_alert_file);
-        packed_attributes_.emplace(kModularClientAlertFile);
     }
 
     void setModularClientLanguages(std::vector<std::string> modular_client_languages) {
@@ -1008,6 +1114,7 @@ class VoiceUIServerAttr {
     std::vector<std::string> asr_providers_;
     std::string avs_credential_file_;
     std::string avs_locale_;
+    std::vector<std::string> avs_locale_list_;
     bool avs_onboarded_;
     AVSOnboardingErrorServerAttr avs_onboarding_error_;
     std::vector<std::string> nlu_providers_;
@@ -1015,17 +1122,245 @@ class VoiceUIServerAttr {
     AuthenticateAVSServerAttr authenticate_avs_;
     std::string default_voice_ui_client_;
     bool enable_avs_;
+    bool enable_avs_wakeword_;
     bool enable_cortana_;
+    bool enable_cortana_wakeword_;
     bool enable_gva_;
+    bool enable_gva_wakeword_;
     bool enable_modular_;
+    bool enable_modular_wakeword_;
     bool enable_voice_ui_;
-    std::string modular_client_alert_file_;
     std::vector<std::string> modular_client_languages_;
     std::string selected_asr_provider_;
     std::string selected_modular_client_language_;
     std::string selected_nlu_provider_;
     std::string selected_tts_provider_;
     std::vector<VoiceUIClientServerAttr> voice_ui_clients_;
+};
+
+class ZbDeviceServerAttr {
+ public:
+    std::string getDeviceIdentifier() const {
+        return device_identifier_;
+    }
+
+    std::string getDeviceType() const {
+        return device_type_;
+    }
+
+    std::string getFriendlyName() const {
+        return friendly_name_;
+    }
+
+    void setDeviceIdentifier(std::string device_identifier) {
+        device_identifier_ = std::move(device_identifier);
+        packed_attributes_.emplace(kDeviceIdentifier);
+    }
+
+    void setDeviceType(std::string device_type) {
+        device_type_ = std::move(device_type);
+        packed_attributes_.emplace(kDeviceType);
+    }
+
+    void setFriendlyName(std::string friendly_name) {
+        friendly_name_ = std::move(friendly_name);
+        packed_attributes_.emplace(kFriendlyName);
+    }
+
+    std::unordered_set<std::string> unpackedAttributes() {
+        return unpacked_attributes_;
+    }
+
+    OCRepresentation pack() const;
+    void unpack(const OCRepresentation& rep);
+
+ private:
+    std::unordered_set<std::string> packed_attributes_;
+    std::unordered_set<std::string> unpacked_attributes_;
+
+    std::string device_identifier_;
+    std::string device_type_;
+    std::string friendly_name_;
+};
+
+class ZbErrorServerAttr {
+ public:
+    std::string getIdentifier() const {
+        return identifier_;
+    }
+
+    std::string getStatus() const {
+        return status_;
+    }
+
+    void setIdentifier(std::string identifier) {
+        identifier_ = std::move(identifier);
+        packed_attributes_.emplace(kIdentifier);
+    }
+
+    void setStatus(std::string status) {
+        status_ = std::move(status);
+        packed_attributes_.emplace(kStatus);
+    }
+
+    std::unordered_set<std::string> unpackedAttributes() {
+        return unpacked_attributes_;
+    }
+
+    OCRepresentation pack() const;
+    void unpack(const OCRepresentation& rep);
+
+ private:
+    std::unordered_set<std::string> packed_attributes_;
+    std::unordered_set<std::string> unpacked_attributes_;
+
+    std::string identifier_;
+    std::string status_;
+};
+
+class ZbSignalServerAttr {
+ public:
+    enum class SignalName {
+        kJoiningStopped,
+        kJoiningStarted,
+        kUnknown,
+    };
+
+    SignalName getSignalName() const {
+        return signal_name_;
+    }
+
+    std::string getStatus() const {
+        return status_;
+    }
+
+    void setSignalName(SignalName signal_name) {
+        signal_name_ = signal_name;
+        packed_attributes_.emplace(kSignalName);
+    }
+
+    void setStatus(std::string status) {
+        status_ = std::move(status);
+        packed_attributes_.emplace(kStatus);
+    }
+
+    std::unordered_set<std::string> unpackedAttributes() {
+        return unpacked_attributes_;
+    }
+
+    OCRepresentation pack() const;
+    void unpack(const OCRepresentation& rep);
+
+ private:
+    SignalName signalNameFromString(const std::string& str) const;
+    std::string signalNameToString(SignalName val) const;
+
+ private:
+    std::unordered_set<std::string> packed_attributes_;
+    std::unordered_set<std::string> unpacked_attributes_;
+
+    SignalName signal_name_;
+    std::string status_;
+};
+
+class ZigbeeServerAttr {
+ public:
+    enum class AdapterState {
+        kEnabled,
+        kDisabled,
+        kUnknown,
+    };
+
+    enum class CoordinatorState {
+        kNominated,
+        kNotNominated,
+        kUnknown,
+    };
+
+    enum class JoiningState {
+        kAllowed,
+        kDisallowed,
+        kUnknown,
+    };
+
+    AdapterState getAdapterState() const {
+        return adapter_state_;
+    }
+
+    CoordinatorState getCoordinatorState() const {
+        return coordinator_state_;
+    }
+
+    ZbErrorServerAttr getError() const {
+        return error_;
+    }
+
+    std::vector<ZbDeviceServerAttr> getJoinedDevices() const {
+        return joined_devices_;
+    }
+
+    JoiningState getJoiningState() const {
+        return joining_state_;
+    }
+
+    ZbSignalServerAttr getSignal() const {
+        return signal_;
+    }
+
+    void setAdapterState(AdapterState adapter_state) {
+        adapter_state_ = adapter_state;
+        packed_attributes_.emplace(kAdapterState);
+    }
+
+    void setCoordinatorState(CoordinatorState coordinator_state) {
+        coordinator_state_ = coordinator_state;
+        packed_attributes_.emplace(kCoordinatorState);
+    }
+
+    void setError(ZbErrorServerAttr error) {
+        error_ = std::move(error);
+        packed_attributes_.emplace(kError);
+    }
+
+    void setJoinedDevices(std::vector<ZbDeviceServerAttr> joined_devices) {
+        joined_devices_ = std::move(joined_devices);
+        packed_attributes_.emplace(kJoinedDevices);
+    }
+
+    void setJoiningState(JoiningState joining_state) {
+        joining_state_ = joining_state;
+        packed_attributes_.emplace(kJoiningState);
+    }
+
+    void setSignal(ZbSignalServerAttr signal) {
+        signal_ = std::move(signal);
+        packed_attributes_.emplace(kSignal);
+    }
+
+    std::unordered_set<std::string> unpackedAttributes() {
+        return unpacked_attributes_;
+    }
+
+    OCRepresentation pack() const;
+
+ private:
+    AdapterState adapterStateFromString(const std::string& str) const;
+    std::string adapterStateToString(AdapterState val) const;
+    CoordinatorState coordinatorStateFromString(const std::string& str) const;
+    std::string coordinatorStateToString(CoordinatorState val) const;
+    JoiningState joiningStateFromString(const std::string& str) const;
+    std::string joiningStateToString(JoiningState val) const;
+
+ private:
+    std::unordered_set<std::string> packed_attributes_;
+    std::unordered_set<std::string> unpacked_attributes_;
+
+    AdapterState adapter_state_;
+    CoordinatorState coordinator_state_;
+    ZbErrorServerAttr error_;
+    std::vector<ZbDeviceServerAttr> joined_devices_;
+    JoiningState joining_state_;
+    ZbSignalServerAttr signal_;
 };
 
 }  // namespace iotivity_iotsys

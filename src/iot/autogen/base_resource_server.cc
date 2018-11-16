@@ -30,7 +30,7 @@
 
 #include <OCApi.h>
 #include <OCPlatform.h>
-#include "utils/log.h"
+#include "adk/log.h"
 
 namespace adk {
 namespace iotivity_iotsys {
@@ -43,7 +43,7 @@ using OC::RequestHandlerFlag;
 BaseResourceServer::~BaseResourceServer() {
     OCStackResult result = OC::OCPlatform::unregisterResource(resource_handle_);
     if (OC_STACK_OK != result) {
-        LogError("~BaseResourceServer: Unregister failed %d", result);
+        ADK_LOG_ERROR("~BaseResourceServer: Unregister failed %d", result);
     }
 }
 
@@ -67,13 +67,13 @@ bool BaseResourceServer::registerResource(std::string res_uri,
             if ((flag & RequestHandlerFlag::RequestFlag) == RequestHandlerFlag::RequestFlag) {
                 return requestHandler(request);
             }
-            LogError("entityHandler: Unsupported request flag %d", flag);
+            ADK_LOG_ERROR("entityHandler: Unsupported request flag %d", flag);
             return OC_EH_ERROR;
         },
         res_prop);
 
     if (OC_STACK_OK != result) {
-        LogError("registerResource: Failed to register resource %s: %d",
+        ADK_LOG_ERROR("registerResource: Failed to register resource %s: %d",
             res_uri.c_str(), result);
         return false;
     }
@@ -100,7 +100,7 @@ OCStackResult BaseResourceServer::notify(OCRepresentation rep) {
 /*Pass on the requests to the application using the Handlers*/
 OCEntityHandlerResult BaseResourceServer::requestHandler(
     const std::shared_ptr<OCResourceRequest>& request) {
-    LogDebug("BaseResourceServer::requestHandle %s",
+    ADK_LOG_DEBUG("BaseResourceServer::requestHandle %s",
         request->getResourceUri().c_str());
 
     OCEntityHandlerResult result;
@@ -122,7 +122,7 @@ OCEntityHandlerResult BaseResourceServer::requestHandler(
             response->setResourceRepresentation(rep);
         }
         if (OC_STACK_OK == OC::OCPlatform::sendResponse(response)) {
-            LogDebug("requestHandle: Sent GET request response");
+            ADK_LOG_DEBUG("requestHandle: Sent GET request response");
         }
     } else if (request_type == "POST") {
         /*POST can create new resource or just act like PUT*/
@@ -140,11 +140,11 @@ OCEntityHandlerResult BaseResourceServer::requestHandler(
             response->setResourceRepresentation(rep);
         }
         if (OC_STACK_OK == OC::OCPlatform::sendResponse(response)) {
-            LogDebug("requestHandle: Sent POST request response");
+            ADK_LOG_DEBUG("requestHandle: Sent POST request response");
         }
     } else {
         result = OC_EH_ERROR;
-        LogError("requestHandle: Unsupported Request Type %s", request_type.c_str());
+        ADK_LOG_ERROR("requestHandle: Unsupported Request Type %s", request_type.c_str());
     }
 
     return result;
