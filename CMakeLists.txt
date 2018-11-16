@@ -9,7 +9,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(GNUInstallDirs)
-set(IOTSYS_CONFIG_FILENAME "" CACHE STRING "Default config file. If not set, 'iotsys.db' in the same location as the binary will be used")
 
 # !! Thread detection must be done before adding the asan parameters.
 # pthread detection doesn't work correctly with "-fsanitize=address" because
@@ -52,8 +51,6 @@ link_libraries("-Wl,--as-needed")
 # library" and the executable
 set(PROJECT_LIBNAME lib${PROJECT_NAME})
 
-add_definitions(-DIOTSYS_DB_PATH="/data/${PROJECT_NAME}.db")
-
 # Create the "object library" and executable (without sources yet)
 add_library(${PROJECT_LIBNAME} OBJECT "")
 
@@ -83,17 +80,7 @@ target_compile_options(${PROJECT_LIBNAME} PUBLIC
     ${DBUSCPP_CFLAGS_OTHER}
     )
 
-if (IOTSYS_CONFIG_FILENAME)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE -DIOTSYS_CONFIG_FILENAME="${IOTSYS_CONFIG_FILENAME}")
-endif()
-
-if (VOICEUI_CONFIG_FILENAME)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE -DVOICEUI_CONFIG_FILENAME="${VOICEUI_CONFIG_FILENAME}")
-endif()
-
-target_link_libraries(${PROJECT_NAME}
-  ${PROJECT_LIBNAME_LDFLAGS}
-  Threads::Threads)
+target_link_libraries(${PROJECT_NAME} ${PROJECT_LIBNAME_LDFLAGS} Threads::Threads)
 
 enable_testing()
 

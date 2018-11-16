@@ -31,8 +31,8 @@
 
 #include <OCPlatform.h>
 
+#include "adk/log.h"
 #include "iot/utils/stack.h"
-#include "utils/log.h"
 #include "utils/memory.h"
 
 namespace adk {
@@ -65,13 +65,13 @@ OCStackResult Controller::init() {
         const_cast<char*>("")};
     OCStackResult result = OC::OCPlatform::registerPlatformInfo(platform_info);
     if (result != OC_STACK_OK) {
-        LogError("Controller: Platform Registration Failed");
+        ADK_LOG_ERROR("Controller: Platform Registration Failed");
         return result;
     }
 
     result = setDeviceInfo();
     if (result != OC_STACK_OK) {
-        LogError("Controller: Device Registration Failed");
+        ADK_LOG_ERROR("Controller: Device Registration Failed");
         return result;
     }
 
@@ -108,6 +108,14 @@ OCStackResult Controller::init() {
             std::bind(&Controller::enableVoiceUIClientPost, this, _1, _2),
             std::bind(&Controller::startAVSOnboardingPost, this, _1, _2),
         },
+        {
+            nullptr,
+            nullptr,
+            nullptr,
+            nullptr,
+            nullptr,
+            nullptr,
+        },
     };
     resource_server_ = std::make_unique<ResourceServer>(cb);
     system_settings_handler_ = std::make_unique<SystemSettingsHandler>(this);
@@ -120,38 +128,38 @@ OCStackResult Controller::init() {
 }
 
 void Controller::notifyBluetoothSettings(const OC::OCRepresentation& rep) {
-    LogInfo("Controller::notifyBluetoothSettings");
+    ADK_LOG_INFO("Controller::notifyBluetoothSettings");
     OCStackResult result = resource_server_->notifyBluetooth(rep);
     if (OC_STACK_OK != result) {
-        LogError(
+        ADK_LOG_ERROR(
             "Controller::notifyBluetoothSettings notify failed result code: %d",
             static_cast<std::underlying_type<OCStackResult>::type>(result));
     }
 }
 
 void Controller::notifyNetworkSettings(const OC::OCRepresentation& rep) {
-    LogInfo("Controller::notifyNetworkSettings");
+    ADK_LOG_INFO("Controller::notifyNetworkSettings");
     OCStackResult result = resource_server_->notifyNetwork(rep);
     if (OC_STACK_OK != result) {
-        LogError("Controller::notifyNetworkSettings notify failed result code: %d",
+        ADK_LOG_ERROR("Controller::notifyNetworkSettings notify failed result code: %d",
             static_cast<std::underlying_type<OCStackResult>::type>(result));
     }
 }
 
 void Controller::notifySystemSettings(const OC::OCRepresentation& rep) {
-    LogInfo("Controller::notifySystemSettings");
+    ADK_LOG_INFO("Controller::notifySystemSettings");
     OCStackResult result = resource_server_->notifySystem(rep);
     if (OC_STACK_OK != result) {
-        LogError("Controller::notifySystemSettings notify failed result code: %d",
+        ADK_LOG_ERROR("Controller::notifySystemSettings notify failed result code: %d",
             static_cast<std::underlying_type<OCStackResult>::type>(result));
     }
 }
 
 void Controller::notifyVoiceUISettings(const OC::OCRepresentation& rep) {
-    LogInfo("Controller::notifyVoiceUISettings");
+    ADK_LOG_INFO("Controller::notifyVoiceUISettings");
     OCStackResult result = resource_server_->notifyVoiceUI(rep);
     if (OC_STACK_OK != result) {
-        LogError("Controller::notifyVoiceUISettings notify failed result code: %d",
+        ADK_LOG_ERROR("Controller::notifyVoiceUISettings notify failed result code: %d",
             static_cast<std::underlying_type<OCStackResult>::type>(result));
     }
 }
@@ -161,34 +169,34 @@ OCStackResult Controller::setDeviceInfo() {
 
     OCResourceHandle handle = OCGetResourceHandleAtUri(OC_RSRVD_DEVICE_URI);
     if (handle == nullptr) {
-        LogError("setDeviceInfo: Failed to find resource %s", OC_RSRVD_DEVICE_URI);
+        ADK_LOG_ERROR("setDeviceInfo: Failed to find resource %s", OC_RSRVD_DEVICE_URI);
         return result;
     }
 
     result = OCBindResourceTypeToResource(handle, device_type_.c_str());
     if (result != OC_STACK_OK) {
-        LogError("setDeviceInfo: Failed to add device type");
+        ADK_LOG_ERROR("setDeviceInfo: Failed to add device type");
         return result;
     }
 
     result = OC::OCPlatform::setPropertyValue(PAYLOAD_TYPE_DEVICE,
         OC_RSRVD_DEVICE_NAME, device_name_);
     if (result != OC_STACK_OK) {
-        LogError("setDeviceInfo: Failed to set device name");
+        ADK_LOG_ERROR("setDeviceInfo: Failed to set device name");
         return result;
     }
 
     result = OC::OCPlatform::setPropertyValue(
         PAYLOAD_TYPE_DEVICE, OC_RSRVD_DATA_MODEL_VERSION, OC_DATA_MODEL_VERSION);
     if (result != OC_STACK_OK) {
-        LogError("setDeviceInfo: Failed to set data model versions");
+        ADK_LOG_ERROR("setDeviceInfo: Failed to set data model versions");
         return result;
     }
 
     result = OC::OCPlatform::setPropertyValue(
         PAYLOAD_TYPE_DEVICE, OC_RSRVD_SPEC_VERSION, OC_SPEC_VERSION);
     if (result != OC_STACK_OK) {
-        LogError("setDeviceInfo: Failed to set spec version");
+        ADK_LOG_ERROR("setDeviceInfo: Failed to set spec version");
         return result;
     }
 
@@ -196,7 +204,7 @@ OCStackResult Controller::setDeviceInfo() {
         PAYLOAD_TYPE_DEVICE, OC_RSRVD_PROTOCOL_INDEPENDENT_ID,
         "00000000-0000-0000-0000-000000000000");
     if (result != OC_STACK_OK) {
-        LogError("setDeviceInfo: Failed to set piid");
+        ADK_LOG_ERROR("setDeviceInfo: Failed to set piid");
         return result;
     }
 
@@ -204,7 +212,7 @@ OCStackResult Controller::setDeviceInfo() {
 }
 
 CrudReturnType Controller::bluetoothGet(const QueryParamsMap& /*qp*/) {
-    LogInfo("Controller::bluetoothGet");
+    ADK_LOG_INFO("Controller::bluetoothGet");
     // TODO(Shravya): Need to send unknown for first request
     // and actuals for subsequent ones.
     BluetoothServerAttr attr;
@@ -215,19 +223,19 @@ CrudReturnType Controller::bluetoothGet(const QueryParamsMap& /*qp*/) {
 
 CrudReturnType Controller::cancelBtDiscoveryModePost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
-    LogInfo("Controller::cancelDiscoveryModePost");
+    ADK_LOG_INFO("Controller::cancelDiscoveryModePost");
     return makeCrudReturn(bluetooth_settings_handler_->cancelDiscoveryMode());
 }
 
 CrudReturnType Controller::clearBtPairedListPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
-    LogInfo("Controller::clearPairListPost");
+    ADK_LOG_INFO("Controller::clearPairListPost");
     return makeCrudReturn(bluetooth_settings_handler_->clearPairedList());
 }
 
 CrudReturnType Controller::connectBtDevicePost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
-    LogInfo("Controller::connectPost");
+    ADK_LOG_INFO("Controller::connectPost");
     AddressInServerAttr attr;
     attr.unpack(req_rep);
     return makeCrudReturn(bluetooth_settings_handler_->connect(attr));
@@ -235,7 +243,7 @@ CrudReturnType Controller::connectBtDevicePost(
 
 CrudReturnType Controller::disconnectBtDevicePost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
-    LogInfo("Controller::disconnectPost");
+    ADK_LOG_INFO("Controller::disconnectPost");
     AddressInServerAttr attr;
     attr.unpack(req_rep);
     return makeCrudReturn(bluetooth_settings_handler_->disconnect(attr));
@@ -243,7 +251,7 @@ CrudReturnType Controller::disconnectBtDevicePost(
 
 CrudReturnType Controller::enableBtAdapterPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
-    LogInfo("Controller::enableBluetoothPost");
+    ADK_LOG_INFO("Controller::enableBluetoothPost");
     EnableBtAdapterInServerAttr attr;
     attr.unpack(req_rep);
     return makeCrudReturn(bluetooth_settings_handler_->enable(attr));
@@ -251,7 +259,7 @@ CrudReturnType Controller::enableBtAdapterPost(
 
 CrudReturnType Controller::enterBtDiscoveryModePost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
-    LogInfo("Controller::enterDiscoveryModePost");
+    ADK_LOG_INFO("Controller::enterDiscoveryModePost");
     TimeoutSecInServerAttr attr;
     attr.unpack(req_rep);
     return makeCrudReturn(bluetooth_settings_handler_->enterDiscoveryMode(attr));
@@ -259,19 +267,19 @@ CrudReturnType Controller::enterBtDiscoveryModePost(
 
 CrudReturnType Controller::getBtAdapterStatePost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
-    LogInfo("Controller::getBtAdapterStatePost");
+    ADK_LOG_INFO("Controller::getBtAdapterStatePost");
     return makeCrudReturn(bluetooth_settings_handler_->getBtAdapterState());
 }
 
 CrudReturnType Controller::getBtPairedDevicesPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
-    LogInfo("Controller::getPairedDevicesPost");
+    ADK_LOG_INFO("Controller::getPairedDevicesPost");
     return makeCrudReturn(bluetooth_settings_handler_->getPairedDevices());
 }
 
 CrudReturnType Controller::pairBtDevicePost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
-    LogInfo("Controller::pairPost");
+    ADK_LOG_INFO("Controller::pairPost");
     AddressInServerAttr attr;
     attr.unpack(req_rep);
     return makeCrudReturn(bluetooth_settings_handler_->pair(attr));
@@ -279,26 +287,26 @@ CrudReturnType Controller::pairBtDevicePost(
 
 CrudReturnType Controller::startBtScanPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
-    LogInfo("Controller::startScanPost");
+    ADK_LOG_INFO("Controller::startScanPost");
     return makeCrudReturn(bluetooth_settings_handler_->startScan());
 }
 
 CrudReturnType Controller::stopBtScanPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
-    LogInfo("Controller::stopScanPost");
+    ADK_LOG_INFO("Controller::stopScanPost");
     return makeCrudReturn(bluetooth_settings_handler_->stopScan());
 }
 
 CrudReturnType Controller::unpairBtDevicePost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
-    LogInfo("Controller::unpairPost");
+    ADK_LOG_INFO("Controller::unpairPost");
     AddressInServerAttr attr;
     attr.unpack(req_rep);
     return makeCrudReturn(bluetooth_settings_handler_->unpair(attr));
 }
 
 CrudReturnType Controller::networkGet(const QueryParamsMap& /*qp*/) {
-    LogInfo("Controller::networkGet");
+    ADK_LOG_INFO("Controller::networkGet");
     OCEntityHandlerResult result = OC_EH_OK;
     NetworkServerAttr network_attr;
     network_settings_handler_->getNetworkSettings(&network_attr, &result);
@@ -306,13 +314,13 @@ CrudReturnType Controller::networkGet(const QueryParamsMap& /*qp*/) {
 }
 
 CrudReturnType Controller::systemGet(const QueryParamsMap& /*qp*/) {
-    LogInfo("Controller::systemGet");
+    ADK_LOG_INFO("Controller::systemGet");
     return system_settings_handler_->getSystemSettings();
 }
 
 CrudReturnType Controller::systemPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
-    LogInfo("Controller::systemPost");
+    ADK_LOG_INFO("Controller::systemPost");
     SystemServerAttr attr;
     attr.unpack(req_rep);
     return makeCrudReturn(system_settings_handler_->postSystemSettings(attr));
@@ -320,25 +328,25 @@ CrudReturnType Controller::systemPost(
 
 CrudReturnType Controller::factoryResetPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
-    LogInfo("Controller::factoryResetPost");
+    ADK_LOG_INFO("Controller::factoryResetPost");
     return makeCrudReturn(system_settings_handler_->factoryReset());
 }
 
 CrudReturnType Controller::restartPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
-    LogInfo("Controller::restartPost");
+    ADK_LOG_INFO("Controller::restartPost");
     return makeCrudReturn(system_settings_handler_->restart());
 }
 
 CrudReturnType Controller::voiceUIGet(
     const QueryParamsMap& /*qp*/) {
-    LogInfo("Controller::voiceUIGet");
+    ADK_LOG_INFO("Controller::voiceUIGet");
     return voiceui_settings_handler_->getVoiceUISettings();
 }
 
 CrudReturnType Controller::voiceUIPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
-    LogInfo("Controller::voiceUIPost");
+    ADK_LOG_INFO("Controller::voiceUIPost");
     VoiceUIServerAttr attr;
     attr.unpack(req_rep);
     return makeCrudReturn(voiceui_settings_handler_->postVoiceUISettings(attr));
@@ -346,7 +354,7 @@ CrudReturnType Controller::voiceUIPost(
 
 CrudReturnType Controller::enableVoiceUIClientPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
-    LogInfo("Controller::enableVoiceUIClientPost");
+    ADK_LOG_INFO("Controller::enableVoiceUIClientPost");
     SelectClientInServerAttr attr;
     attr.unpack(req_rep);
     return makeCrudReturn(voiceui_settings_handler_->enableVoiceUIClient(attr));
@@ -354,7 +362,7 @@ CrudReturnType Controller::enableVoiceUIClientPost(
 
 CrudReturnType Controller::startAVSOnboardingPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
-    LogInfo("Controller::startAVSOnboardingPost");
+    ADK_LOG_INFO("Controller::startAVSOnboardingPost");
     return makeCrudReturn(voiceui_settings_handler_->startAVSOnboarding());
 }
 

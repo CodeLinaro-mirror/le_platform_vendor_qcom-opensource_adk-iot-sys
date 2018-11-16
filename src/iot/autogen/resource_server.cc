@@ -200,6 +200,55 @@ ResourceServer::ResourceServer(const ResourceServerCallbacks& cb) {
         kBaselineIface,
         {},
         OC_RES_PROP_NONE);
+
+    zigbee_res_server_ =
+        std::make_unique<BaseResourceServer>(cb.zigbee.get);
+    zigbee_res_server_->registerResource(
+        kZigbeeResUri,
+        kZigbeeResType,
+        kBaselineIface,
+        {kLlIface},
+        OC_DISCOVERABLE | OC_OBSERVABLE);
+    enable_zb_adapter_res_server_ =
+        std::make_unique<BaseResourceServer>(cb.zigbee.enable_zb_adapter_post);
+    enable_zb_adapter_res_server_->registerResource(
+        kEnableZbAdapterResUri,
+        kEnableZbAdapterResType,
+        kBaselineIface,
+        {},
+        OC_RES_PROP_NONE);
+    form_zb_network_res_server_ =
+        std::make_unique<BaseResourceServer>(cb.zigbee.form_zb_network_post);
+    form_zb_network_res_server_->registerResource(
+        kFormZbNetworkResUri,
+        kFormZbNetworkResType,
+        kBaselineIface,
+        {},
+        OC_RES_PROP_NONE);
+    join_zb_network_res_server_ =
+        std::make_unique<BaseResourceServer>(cb.zigbee.join_zb_network_post);
+    join_zb_network_res_server_->registerResource(
+        kJoinZbNetworkResUri,
+        kJoinZbNetworkResType,
+        kBaselineIface,
+        {},
+        OC_RES_PROP_NONE);
+    set_zb_friendly_name_res_server_ =
+        std::make_unique<BaseResourceServer>(cb.zigbee.set_zb_friendly_name_post);
+    set_zb_friendly_name_res_server_->registerResource(
+        kSetZbFriendlyNameResUri,
+        kSetZbFriendlyNameResType,
+        kBaselineIface,
+        {},
+        OC_RES_PROP_NONE);
+    start_zb_joining_res_server_ =
+        std::make_unique<BaseResourceServer>(cb.zigbee.start_zb_joining_post);
+    start_zb_joining_res_server_->registerResource(
+        kStartZbJoiningResUri,
+        kStartZbJoiningResType,
+        kBaselineIface,
+        {},
+        OC_RES_PROP_NONE);
 }
 
 OCStackResult ResourceServer::notifyBluetooth(const OC::OCRepresentation& rep) {
@@ -213,6 +262,9 @@ OCStackResult ResourceServer::notifySystem(const OC::OCRepresentation& rep) {
 }
 OCStackResult ResourceServer::notifyVoiceUI(const OC::OCRepresentation& rep) {
     return voice_ui_res_server_->notify(rep);
+}
+OCStackResult ResourceServer::notifyZigbee(const OC::OCRepresentation& rep) {
+    return zigbee_res_server_->notify(rep);
 }
 
 }  // namespace iotivity_iotsys

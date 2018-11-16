@@ -39,9 +39,8 @@ class VoiceUISettingsListener {
  public:
     virtual ~VoiceUISettingsListener() = default;
     virtual void voiceUIDbUpdated() = 0;
-    virtual void avsOnBoardingError(std::string, std::string, int) = 0;
+    virtual void avsOnboardingError(std::string, std::string, int) = 0;
     virtual void authenticateAvs(std::string, std::string) = 0;
-    virtual void avsOnboardingSuccess(bool) = 0;
 };
 
 }  // namespace iotivity_iotsys

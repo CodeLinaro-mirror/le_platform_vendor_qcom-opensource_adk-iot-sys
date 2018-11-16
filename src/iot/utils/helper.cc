@@ -32,13 +32,14 @@
 namespace adk {
 namespace iotivity_iotsys {
 
-void split(const std::string& s, char delim, std::vector<std::string>* result) {
+std::vector<std::string> split(const std::string& s, char delim) {
     std::stringstream ss(s);
     std::string item;
     std::vector<std::string> elems;
     while (std::getline(ss, item, delim)) {
-        result->push_back(std::move(item));
+        elems.emplace_back(std::move(item));
     }
+    return elems;
 }
 
 }  // namespace iotivity_iotsys

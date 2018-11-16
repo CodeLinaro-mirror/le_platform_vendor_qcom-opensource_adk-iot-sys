@@ -429,6 +429,23 @@ void EnableBtAdapterInServerAttr::unpack(const OCRepresentation& rep) {
     }
 }
 
+OCRepresentation EnableZbAdapterInServerAttr::pack() const {
+    OCRepresentation rep;
+
+    if (packed_attributes_.find(kAdapterState) != packed_attributes_.end()) {
+        rep[kAdapterState] = adapter_state_;
+    }
+    return rep;
+}
+
+void EnableZbAdapterInServerAttr::unpack(const OCRepresentation& rep) {
+    unpacked_attributes_.clear();
+    if (rep.hasAttribute(kAdapterState)) {
+        unpacked_attributes_.emplace(kAdapterState);
+        adapter_state_ = rep[kAdapterState];
+    }
+}
+
 OCRepresentation NetworkInterfaceServerAttr::pack() const {
     OCRepresentation rep;
 
@@ -484,6 +501,9 @@ OCRepresentation SelectClientInServerAttr::pack() const {
     if (packed_attributes_.find(kEnable) != packed_attributes_.end()) {
         rep[kEnable] = enable_;
     }
+    if (packed_attributes_.find(kWakewordStatus) != packed_attributes_.end()) {
+        rep[kWakewordStatus] = wakeword_status_;
+    }
     return rep;
 }
 
@@ -496,6 +516,34 @@ void SelectClientInServerAttr::unpack(const OCRepresentation& rep) {
     if (rep.hasAttribute(kEnable)) {
         unpacked_attributes_.emplace(kEnable);
         enable_ = rep[kEnable];
+    }
+    if (rep.hasAttribute(kWakewordStatus)) {
+        unpacked_attributes_.emplace(kWakewordStatus);
+        wakeword_status_ = rep[kWakewordStatus];
+    }
+}
+
+OCRepresentation SetZbFriendlyNameInServerAttr::pack() const {
+    OCRepresentation rep;
+
+    if (packed_attributes_.find(kDeviceIdentifier) != packed_attributes_.end()) {
+        rep[kDeviceIdentifier] = device_identifier_;
+    }
+    if (packed_attributes_.find(kFriendlyName) != packed_attributes_.end()) {
+        rep[kFriendlyName] = friendly_name_;
+    }
+    return rep;
+}
+
+void SetZbFriendlyNameInServerAttr::unpack(const OCRepresentation& rep) {
+    unpacked_attributes_.clear();
+    if (rep.hasAttribute(kDeviceIdentifier)) {
+        unpacked_attributes_.emplace(kDeviceIdentifier);
+        device_identifier_ = rep[kDeviceIdentifier];
+    }
+    if (rep.hasAttribute(kFriendlyName)) {
+        unpacked_attributes_.emplace(kFriendlyName);
+        friendly_name_ = rep[kFriendlyName];
     }
 }
 
@@ -584,6 +632,9 @@ OCRepresentation VoiceUIServerAttr::pack() const {
     if (packed_attributes_.find(kAVSLocale) != packed_attributes_.end()) {
         rep[kAVSLocale] = avs_locale_;
     }
+    if (packed_attributes_.find(kAVSLocaleList) != packed_attributes_.end()) {
+        rep[kAVSLocaleList] = avs_locale_list_;
+    }
     if (packed_attributes_.find(kAVSOnboarded) != packed_attributes_.end()) {
         rep[kAVSOnboarded] = avs_onboarded_;
     }
@@ -605,20 +656,29 @@ OCRepresentation VoiceUIServerAttr::pack() const {
     if (packed_attributes_.find(kEnableAVS) != packed_attributes_.end()) {
         rep[kEnableAVS] = enable_avs_;
     }
+    if (packed_attributes_.find(kEnableAVSWakeword) != packed_attributes_.end()) {
+        rep[kEnableAVSWakeword] = enable_avs_wakeword_;
+    }
     if (packed_attributes_.find(kEnableCortana) != packed_attributes_.end()) {
         rep[kEnableCortana] = enable_cortana_;
+    }
+    if (packed_attributes_.find(kEnableCortanaWakeword) != packed_attributes_.end()) {
+        rep[kEnableCortanaWakeword] = enable_cortana_wakeword_;
     }
     if (packed_attributes_.find(kEnableGVA) != packed_attributes_.end()) {
         rep[kEnableGVA] = enable_gva_;
     }
+    if (packed_attributes_.find(kEnableGVAWakeword) != packed_attributes_.end()) {
+        rep[kEnableGVAWakeword] = enable_gva_wakeword_;
+    }
     if (packed_attributes_.find(kEnableModular) != packed_attributes_.end()) {
         rep[kEnableModular] = enable_modular_;
     }
+    if (packed_attributes_.find(kEnableModularWakeword) != packed_attributes_.end()) {
+        rep[kEnableModularWakeword] = enable_modular_wakeword_;
+    }
     if (packed_attributes_.find(kEnableVoiceUI) != packed_attributes_.end()) {
         rep[kEnableVoiceUI] = enable_voice_ui_;
-    }
-    if (packed_attributes_.find(kModularClientAlertFile) != packed_attributes_.end()) {
-        rep[kModularClientAlertFile] = modular_client_alert_file_;
     }
     if (packed_attributes_.find(kModularClientLanguages) != packed_attributes_.end()) {
         rep[kModularClientLanguages] = modular_client_languages_;
@@ -659,10 +719,6 @@ void VoiceUIServerAttr::unpack(const OCRepresentation& rep) {
         unpacked_attributes_.emplace(kEnableVoiceUI);
         enable_voice_ui_ = rep[kEnableVoiceUI];
     }
-    if (rep.hasAttribute(kModularClientAlertFile)) {
-        unpacked_attributes_.emplace(kModularClientAlertFile);
-        modular_client_alert_file_ = rep[kModularClientAlertFile];
-    }
     if (rep.hasAttribute(kSelectedASRProvider)) {
         unpacked_attributes_.emplace(kSelectedASRProvider);
         selected_asr_provider_ = rep[kSelectedASRProvider];
@@ -679,6 +735,219 @@ void VoiceUIServerAttr::unpack(const OCRepresentation& rep) {
         unpacked_attributes_.emplace(kSelectedTTSProvider);
         selected_tts_provider_ = rep[kSelectedTTSProvider];
     }
+}
+
+OCRepresentation ZbDeviceServerAttr::pack() const {
+    OCRepresentation rep;
+
+    if (packed_attributes_.find(kDeviceIdentifier) != packed_attributes_.end()) {
+        rep[kDeviceIdentifier] = device_identifier_;
+    }
+    if (packed_attributes_.find(kDeviceType) != packed_attributes_.end()) {
+        rep[kDeviceType] = device_type_;
+    }
+    if (packed_attributes_.find(kFriendlyName) != packed_attributes_.end()) {
+        rep[kFriendlyName] = friendly_name_;
+    }
+    return rep;
+}
+
+void ZbDeviceServerAttr::unpack(const OCRepresentation& rep) {
+    unpacked_attributes_.clear();
+    if (rep.hasAttribute(kDeviceIdentifier)) {
+        unpacked_attributes_.emplace(kDeviceIdentifier);
+        device_identifier_ = rep[kDeviceIdentifier];
+    }
+    if (rep.hasAttribute(kDeviceType)) {
+        unpacked_attributes_.emplace(kDeviceType);
+        device_type_ = rep[kDeviceType];
+    }
+    if (rep.hasAttribute(kFriendlyName)) {
+        unpacked_attributes_.emplace(kFriendlyName);
+        friendly_name_ = rep[kFriendlyName];
+    }
+}
+
+OCRepresentation ZbErrorServerAttr::pack() const {
+    OCRepresentation rep;
+
+    if (packed_attributes_.find(kIdentifier) != packed_attributes_.end()) {
+        rep[kIdentifier] = identifier_;
+    }
+    if (packed_attributes_.find(kStatus) != packed_attributes_.end()) {
+        rep[kStatus] = status_;
+    }
+    return rep;
+}
+
+void ZbErrorServerAttr::unpack(const OCRepresentation& rep) {
+    unpacked_attributes_.clear();
+    if (rep.hasAttribute(kIdentifier)) {
+        unpacked_attributes_.emplace(kIdentifier);
+        identifier_ = rep[kIdentifier];
+    }
+    if (rep.hasAttribute(kStatus)) {
+        unpacked_attributes_.emplace(kStatus);
+        status_ = rep[kStatus];
+    }
+}
+
+ZbSignalServerAttr::SignalName ZbSignalServerAttr::signalNameFromString(const std::string& str) const {
+    if (str == "joiningStopped") {
+        return SignalName::kJoiningStopped;
+    }
+    if (str == "joiningStarted") {
+        return SignalName::kJoiningStarted;
+    }
+    if (str == "unknown") {
+        return SignalName::kUnknown;
+    }
+
+    return SignalName::kJoiningStopped;
+}
+
+std::string ZbSignalServerAttr::signalNameToString(ZbSignalServerAttr::SignalName val) const {
+    switch (val) {
+        case SignalName::kJoiningStopped:
+            return "joiningStopped";
+        case SignalName::kJoiningStarted:
+            return "joiningStarted";
+        case SignalName::kUnknown:
+            return "unknown";
+    }
+
+    return "joiningStopped";
+}
+
+OCRepresentation ZbSignalServerAttr::pack() const {
+    OCRepresentation rep;
+
+    if (packed_attributes_.find(kSignalName) != packed_attributes_.end()) {
+        rep[kSignalName] = signalNameToString(signal_name_);
+    }
+    if (packed_attributes_.find(kStatus) != packed_attributes_.end()) {
+        rep[kStatus] = status_;
+    }
+    return rep;
+}
+
+void ZbSignalServerAttr::unpack(const OCRepresentation& rep) {
+    unpacked_attributes_.clear();
+    if (rep.hasAttribute(kSignalName)) {
+        unpacked_attributes_.emplace(kSignalName);
+        signal_name_ = signalNameFromString(rep[kSignalName]);
+    }
+    if (rep.hasAttribute(kStatus)) {
+        unpacked_attributes_.emplace(kStatus);
+        status_ = rep[kStatus];
+    }
+}
+
+ZigbeeServerAttr::AdapterState ZigbeeServerAttr::adapterStateFromString(const std::string& str) const {
+    if (str == "enabled") {
+        return AdapterState::kEnabled;
+    }
+    if (str == "disabled") {
+        return AdapterState::kDisabled;
+    }
+    if (str == "unknown") {
+        return AdapterState::kUnknown;
+    }
+
+    return AdapterState::kEnabled;
+}
+
+std::string ZigbeeServerAttr::adapterStateToString(ZigbeeServerAttr::AdapterState val) const {
+    switch (val) {
+        case AdapterState::kEnabled:
+            return "enabled";
+        case AdapterState::kDisabled:
+            return "disabled";
+        case AdapterState::kUnknown:
+            return "unknown";
+    }
+
+    return "enabled";
+}
+ZigbeeServerAttr::CoordinatorState ZigbeeServerAttr::coordinatorStateFromString(const std::string& str) const {
+    if (str == "nominated") {
+        return CoordinatorState::kNominated;
+    }
+    if (str == "not-nominated") {
+        return CoordinatorState::kNotNominated;
+    }
+    if (str == "unknown") {
+        return CoordinatorState::kUnknown;
+    }
+
+    return CoordinatorState::kNominated;
+}
+
+std::string ZigbeeServerAttr::coordinatorStateToString(ZigbeeServerAttr::CoordinatorState val) const {
+    switch (val) {
+        case CoordinatorState::kNominated:
+            return "nominated";
+        case CoordinatorState::kNotNominated:
+            return "not-nominated";
+        case CoordinatorState::kUnknown:
+            return "unknown";
+    }
+
+    return "nominated";
+}
+ZigbeeServerAttr::JoiningState ZigbeeServerAttr::joiningStateFromString(const std::string& str) const {
+    if (str == "allowed") {
+        return JoiningState::kAllowed;
+    }
+    if (str == "disallowed") {
+        return JoiningState::kDisallowed;
+    }
+    if (str == "unknown") {
+        return JoiningState::kUnknown;
+    }
+
+    return JoiningState::kAllowed;
+}
+
+std::string ZigbeeServerAttr::joiningStateToString(ZigbeeServerAttr::JoiningState val) const {
+    switch (val) {
+        case JoiningState::kAllowed:
+            return "allowed";
+        case JoiningState::kDisallowed:
+            return "disallowed";
+        case JoiningState::kUnknown:
+            return "unknown";
+    }
+
+    return "allowed";
+}
+
+OCRepresentation ZigbeeServerAttr::pack() const {
+    OCRepresentation rep;
+
+    if (packed_attributes_.find(kAdapterState) != packed_attributes_.end()) {
+        rep[kAdapterState] = adapterStateToString(adapter_state_);
+    }
+    if (packed_attributes_.find(kCoordinatorState) != packed_attributes_.end()) {
+        rep[kCoordinatorState] = coordinatorStateToString(coordinator_state_);
+    }
+    if (packed_attributes_.find(kError) != packed_attributes_.end()) {
+        rep[kError] = error_.pack();
+    }
+    if (packed_attributes_.find(kJoinedDevices) != packed_attributes_.end()) {
+        std::vector<OCRepresentation> reps;
+        for (auto& elem : joined_devices_) {
+            reps.emplace_back(elem.pack());
+        }
+        rep[kJoinedDevices] = std::move(reps);
+    }
+    if (packed_attributes_.find(kJoiningState) != packed_attributes_.end()) {
+        rep[kJoiningState] = joiningStateToString(joining_state_);
+    }
+    if (packed_attributes_.find(kSignal) != packed_attributes_.end()) {
+        rep[kSignal] = signal_.pack();
+    }
+    return rep;
 }
 
 }  // namespace iotivity_iotsys

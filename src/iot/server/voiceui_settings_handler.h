@@ -54,11 +54,10 @@ class VoiceUISettingsHandler : public VoiceUISettingsListener {
     OCEntityHandlerResult enableVoiceUIClient(SelectClientInServerAttr attr);
     OCEntityHandlerResult startAVSOnboarding();
     void voiceUIDbUpdated() override;
-    void avsOnBoardingError(std::string client,
+    void avsOnboardingError(std::string client,
         std::string error, int reattempt_sec) override;
     void authenticateAvs(std::string url,
         std::string code) override;
-    void avsOnboardingSuccess(bool status) override;
 
  private:
     std::unique_ptr<adk::config::Config> config_;

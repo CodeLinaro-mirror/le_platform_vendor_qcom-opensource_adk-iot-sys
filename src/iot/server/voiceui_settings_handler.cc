@@ -31,10 +31,10 @@
 
 #include <sstream>
 
+#include "adk/log.h"
 #include "adk_ipc/adk_ipc.h"
 #include "iot/server/controller.h"
 #include "iot/utils/helper.h"
-#include "utils/log.h"
 
 namespace adk {
 namespace iotivity_iotsys {
@@ -48,9 +48,9 @@ const char kConfigSettingsDatabaseFilePath[] = "/data/adk.voiceui.db";
 VoiceUISettingsHandler::VoiceUISettingsHandler(Controller* controller)
     : adk_ipc_(AdkIpc::getInstance()), controller_(controller) {
     config_ = adk::config::Config::Create(kConfigSettingsDatabaseFilePath);
-    LogInfo("VoiceUISettingsHandler::VoiceUISettingsHandler");
+    ADK_LOG_INFO("VoiceUISettingsHandler::VoiceUISettingsHandler");
     if (!config_) {
-        LogError(
+        ADK_LOG_ERROR(
             "VoiceUISettingsHandler: Failed to initialize the VoiceUI config database: %s",
             kConfigSettingsDatabaseFilePath);
     }
@@ -59,120 +59,118 @@ VoiceUISettingsHandler::VoiceUISettingsHandler(Controller* controller)
 
 std::tuple<OCEntityHandlerResult, OCRepresentation>
 VoiceUISettingsHandler::getVoiceUISettings() {
-    LogInfo("VoiceUISettingsHandler::getVoiceUISettings");
+    ADK_LOG_INFO("VoiceUISettingsHandler::getVoiceUISettings");
 
     VoiceUIServerAttr attr;
     OCRepresentation rep;
-    bool enable_voice_ui;
-    if (!config_->Read(&enable_voice_ui, "voiceui.framework.status.enabled")) {
-        LogError("VoiceUIConfig::getVoiceUISettings EnableVoiceUI- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    attr.setEnableVoiceUI(enable_voice_ui);
 
-    int no_of_voice_ui_clients = 0;
-    if (!config_->Read(&no_of_voice_ui_clients,
-            "voiceui.framework.num.of.fullclients")) {
-        LogError("VoiceUIConfig::getVoiceUISettings NoOfFullClients- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-
+    // TODO(Shravya): Remove this hardcoding. Read the client list from DB
     std::vector<VoiceUIClientServerAttr> voice_ui_clients;
-    std::string name;
-    std::string version;
-    std::string key("voiceui.framework.fullclients.info.");
-    for (auto i = no_of_voice_ui_clients - 1; i >= 0; i--) {
-        if (!config_->Read(&name, key + std::to_string(i) + ".name")) {
-            LogError("VoiceUIConfig::getVoiceUISettings ClientName- Error Reading Database");
-            return std::make_tuple(OC_EH_ERROR, rep);
-        }
-        if (!config_->Read(&version, key + std::to_string(i) + ".version")) {
-            LogError("VoiceUIConfig::getVoiceUISettings ClientVersion- Error Reading Database");
-            return std::make_tuple(OC_EH_ERROR, rep);
-        }
+    VoiceUIClientServerAttr client_attr;
 
-        VoiceUIClientServerAttr client_attr;
-        client_attr.setName(name);
-        client_attr.setVersion(version);
-        voice_ui_clients.emplace_back(client_attr);
-    }
+    client_attr.setName("Alexa Voice Services");
+    client_attr.setVersion("1.10");
+    voice_ui_clients.emplace_back(client_attr);
+
+    client_attr.setName("Cortana Client");
+    client_attr.setVersion("3.0");
+    voice_ui_clients.emplace_back(client_attr);
+
+    client_attr.setName("Google Voice Assistant");
+    client_attr.setVersion("0.1");
+    voice_ui_clients.emplace_back(client_attr);
+
+    client_attr.setName("Modular Client");
+    client_attr.setVersion("1.0");
+    voice_ui_clients.emplace_back(client_attr);
+
     attr.setVoiceUIClients(voice_ui_clients);
 
     bool enable_avs;
     if (!config_->Read(&enable_avs, "voiceui.avs.enabled")) {
-        LogError("VoiceUIConfig::getVoiceUISettings EnableAVS- Error Reading Database");
-       return std::make_tuple(OC_EH_ERROR, rep);
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings EnableAVS- Error Reading Database");
+        return std::make_tuple(OC_EH_ERROR, rep);
     }
     attr.setEnableAVS(enable_avs);
 
+    // TODO(Shravya): Uncomment this when the clients are available
+    /*
     bool enable_cortana;
     if (!config_->Read(&enable_cortana, "voiceui.cortana.enabled")) {
-        LogError("VoiceUIConfig::getVoiceUISettings EnableCortana- Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings EnableCortana- Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
     attr.setEnableCortana(enable_cortana);
 
     bool enable_gva;
     if (!config_->Read(&enable_gva, "voiceui.gva.enabled")) {
-        LogError("VoiceUIConfig::getVoiceUISettings EnableGVA- Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings EnableGVA- Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
     attr.setEnableGVA(enable_gva);
 
     bool enable_modular;
     if (!config_->Read(&enable_modular, "voiceui.modular.enabled")) {
-        LogError("VoiceUIConfig::getVoiceUISettings EnableModular- Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings EnableModular- Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
     attr.setEnableModular(enable_modular);
+    */
 
     std::string default_voice_ui_client;
-    if (!config_->Read(&default_voice_ui_client, "voiceui.framework.default.client")) {
+    if (!config_->Read(&default_voice_ui_client, "voiceui.ffv.default.client")) {
         return std::make_tuple(OC_EH_ERROR, rep);
-        LogError("VoiceUIConfig::getVoiceUISettings DefaultVoiceUIClient- Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings DefaultVoiceUIClient- Error Reading Database");
     }
     attr.setDefaultVoiceUIClient(default_voice_ui_client);
 
+    // TODO(Shravya): Enable this when config supports reading an enum and remove the lists hard coding
+    /*
+    std::string avs_locales;
+    if (!config_->Read(&avs_locales, "voiceui.avs.locale.list")) {
+        ADK_LOG_ERROR("VoiceUISettingsHandler::getVoiceUISettings AVSLocaleList - Error Reading Database");
+        return std::make_tuple(OC_EH_ERROR, rep);
+    }
+    avs_locale_list = split(avs_locales, ',');
+    */
+    std::vector<std::string> avs_locale_list{"en-US", "en-GB", "de-DE", "en-IN", "en-CA", "ja-JP", "en-AU", "fr-FR"};
+    attr.setAVSLocaleList(avs_locale_list);
+
     std::string avs_locale;
     if (!config_->Read(&avs_locale, "voiceui.avs.locale")) {
-        LogError("VoiceUIConfig::getVoiceUISettings AVSLocale- Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings AVSLocale- Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
     attr.setAVSLocale(avs_locale);
 
     std::string avs_credential_file;
     if (!config_->Read(&avs_credential_file, "voiceui.avs.credentialfile")) {
-        LogError("VoiceUIConfig::getVoiceUISettings AVSCredentialFile- Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings AVSCredentialFile- Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
     attr.setAVSCredentialFile(avs_credential_file);
 
     bool avs_onboarded;
     if (!config_->Read(&avs_onboarded, "voiceui.avs.onboarded")) {
-        LogError("VoiceUIConfig::getVoiceUISettings AVSOnboarded- Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings AVSOnboarded- Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
     attr.setAVSOnboarded(avs_onboarded);
 
-    std::string modular_client_alert_file;
-    if (!config_->Read(&modular_client_alert_file, "voiceui.modular.alertfile")) {
-        LogError("VoiceUIConfig::getVoiceUISettings ModularClientAlertFile- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    attr.setModularClientAlertFile(modular_client_alert_file);
-
+    // TODO(Shravya): Enable this when relevant modular fields are available
+    /*
     std::vector<std::string> modular_client_languages;
     std::string mc_languages;
     if (!config_->Read(&mc_languages, "voiceui.modular.language.list")) {
-        LogError("VoiceUIConfig::getVoiceUISettings ModularClientLanguages - Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings ModularClientLanguages - Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
-    split(mc_languages, ',', &modular_client_languages);
+    modular_client_languages = split(mc_languages, ',');
     attr.setModularClientLanguages(modular_client_languages);
 
     std::string selected_modular_client_language;
     if (!config_->Read(&selected_modular_client_language, "voiceui.modular.language.selected")) {
-        LogError("VoiceUIConfig::getVoiceUISettings SelectedModularClientLanguage - Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings SelectedModularClientLanguage - Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
     attr.setSelectedModularClientLanguage(selected_modular_client_language);
@@ -180,47 +178,58 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     std::vector<std::string> asr_providers;
     std::string asr_providers_list;
     if (!config_->Read(&asr_providers_list, "voiceui.modular.asrprovider.list")) {
-        LogError("VoiceUIConfig::getVoiceUISettings ASRProviderList - Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings ASRProviderList - Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
-    split(asr_providers_list, ',', &asr_providers);
+    asr_providers = split(asr_providers_list, ',');
     attr.setASRProviders(asr_providers);
-
-    std::string selected_asr_provider;
-    if (!config_->Read(&selected_asr_provider, "voiceui.modular.asrprovider.selected")) {
-        LogError("VoiceUIConfig::getVoiceUISettings ASRProvider - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    attr.setSelectedASRProvider(selected_asr_provider);
 
     std::vector<std::string> nlu_providers;
     std::string nlu_providers_list;
     if (!config_->Read(&nlu_providers_list, "voiceui.modular.nluprovider.list")) {
-        LogError("VoiceUIConfig::getVoiceUISettings NLUProviderList - Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings NLUProviderList - Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
-    split(nlu_providers_list, ',', &nlu_providers);
+    nlu_providers = split(nlu_providers_list, ',');
     attr.setNLUProviders(nlu_providers);
-
-    std::string selected_nlu_provider;
-    if (!config_->Read(&selected_nlu_provider, "voiceui.modular.nluprovider.selected")) {
-        LogError("VoiceUIConfig::getVoiceUISettings SelectedNLUProvider - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    attr.setSelectedNLUProvider(selected_nlu_provider);
 
     std::vector<std::string> tts_providers;
     std::string tts_providers_list;
     if (!config_->Read(&tts_providers_list, "voiceui.modular.ttsprovider.list")) {
-        LogError("VoiceUIConfig::getVoiceUISettings TTSProviderList - Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings TTSProviderList - Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
-    split(tts_providers_list, ',', &tts_providers);
+    tts_providers = split(tts_providers_list, ',');
     attr.setTTSProviders(tts_providers);
+    */
+
+    // TODO(Shravya): Remove this hardcoding when config read for enum is available
+    std::vector<std::string> asr_providers{"none", "QTI Local ASR"};
+    attr.setASRProviders(asr_providers);
+
+    std::vector<std::string> nlu_providers{"none"};
+    attr.setNLUProviders(nlu_providers);
+
+    std::vector<std::string> tts_providers{"none", "local files"};
+    attr.setTTSProviders(tts_providers);
+
+    std::string selected_asr_provider;
+    if (!config_->Read(&selected_asr_provider, "voiceui.modular.asrprovider.selected")) {
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings ASRProvider - Error Reading Database");
+        return std::make_tuple(OC_EH_ERROR, rep);
+    }
+    attr.setSelectedASRProvider(selected_asr_provider);
+
+    std::string selected_nlu_provider;
+    if (!config_->Read(&selected_nlu_provider, "voiceui.modular.nluprovider.selected")) {
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings SelectedNLUProvider - Error Reading Database");
+        return std::make_tuple(OC_EH_ERROR, rep);
+    }
+    attr.setSelectedNLUProvider(selected_nlu_provider);
 
     std::string selected_tts_provider;
     if (!config_->Read(&selected_tts_provider, "voiceui.modular.ttsprovider.selected")) {
-        LogError("VoiceUIConfig::getVoiceUISettings SelectedTTSProvider - Error Reading Database");
+        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings SelectedTTSProvider - Error Reading Database");
         return std::make_tuple(OC_EH_ERROR, rep);
     }
     attr.setSelectedTTSProvider(selected_tts_provider);
@@ -229,29 +238,24 @@ VoiceUISettingsHandler::getVoiceUISettings() {
 }
 
 OCEntityHandlerResult VoiceUISettingsHandler::postVoiceUISettings(VoiceUIServerAttr attr) {
-    LogInfo("VoiceUISettingsHandler::postVoiceUISettings");
+    ADK_LOG_INFO("VoiceUISettingsHandler::postVoiceUISettings");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
-    if (unpacked.find(std::string(kEnableVoiceUI)) != unpacked.end()) {
-        if (!adk_ipc_->enableVoiceUI(attr.getEnableVoiceUI())) {
-            return OC_EH_ERROR;
-        }
-    }
 
     if (unpacked.find(std::string(kDefaultVoiceUIClient)) != unpacked.end()) {
         std::string default_client{attr.getDefaultVoiceUIClient()};
         if (default_client.empty()) {
-            LogError("INVALID REQUEST");
+            ADK_LOG_ERROR("INVALID REQUEST");
             return OC_EH_BAD_REQ;
         }
         if (!adk_ipc_->setDefaultVoiceUIClient(default_client)) {
-             return OC_EH_ERROR;
+            return OC_EH_ERROR;
         }
     }
 
     if (unpacked.find(std::string(kAVSLocale)) != unpacked.end()) {
         std::string avs_locale = attr.getAVSLocale();
         if (avs_locale.empty()) {
-            LogError("INVALID REQUEST");
+            ADK_LOG_ERROR("INVALID REQUEST");
             return OC_EH_BAD_REQ;
         }
         if (!adk_ipc_->setAvsLocale(avs_locale)) {
@@ -259,32 +263,24 @@ OCEntityHandlerResult VoiceUISettingsHandler::postVoiceUISettings(VoiceUIServerA
         }
     }
 
-    if (unpacked.find(std::string(kModularClientAlertFile)) != unpacked.end()) {
-        std::string modular_client_alert_file = attr.getModularClientAlertFile();
-        if (modular_client_alert_file.empty()) {
-            LogError("INVALID REQUEST");
-            return OC_EH_BAD_REQ;
-        }
-        if (!adk_ipc_->setModularClientAlertFile(modular_client_alert_file)) {
-            return OC_EH_ERROR;
-        }
-    }
-
+    // TODO(Shravya): Enable when modular client languages is available
+    /*
     if (unpacked.find(std::string(kSelectedModularClientLanguage)) != unpacked.end()) {
         std::string modular_client_language = attr.getSelectedModularClientLanguage();
         if (modular_client_language.empty()) {
-            LogError("INVALID REQUEST");
+            ADK_LOG_ERROR("INVALID REQUEST");
             return OC_EH_BAD_REQ;
         }
         if (!adk_ipc_->setModularClientLanguage(modular_client_language)) {
             return OC_EH_ERROR;
         }
     }
+    */
 
     if (unpacked.find(std::string(kSelectedASRProvider)) != unpacked.end()) {
         std::string asr_provider = attr.getSelectedASRProvider();
         if (asr_provider.empty()) {
-            LogError("INVALID REQUEST");
+            ADK_LOG_ERROR("INVALID REQUEST");
             return OC_EH_BAD_REQ;
         }
         if (!adk_ipc_->setSelectedASRProvider(asr_provider)) {
@@ -295,7 +291,7 @@ OCEntityHandlerResult VoiceUISettingsHandler::postVoiceUISettings(VoiceUIServerA
     if (unpacked.find(std::string(kSelectedNLUProvider)) != unpacked.end()) {
         std::string nlu_provider = attr.getSelectedNLUProvider();
         if (nlu_provider.empty()) {
-            LogError("INVALID REQUEST");
+            ADK_LOG_ERROR("INVALID REQUEST");
             return OC_EH_BAD_REQ;
         }
         if (!adk_ipc_->setSelectedTTSProvider(nlu_provider)) {
@@ -306,7 +302,7 @@ OCEntityHandlerResult VoiceUISettingsHandler::postVoiceUISettings(VoiceUIServerA
     if (unpacked.find(std::string(kSelectedTTSProvider)) != unpacked.end()) {
         std::string tts_provider = attr.getSelectedTTSProvider();
         if (tts_provider.empty()) {
-            LogError("INVALID REQUEST");
+            ADK_LOG_ERROR("INVALID REQUEST");
             return OC_EH_BAD_REQ;
         }
         if (!adk_ipc_->setSelectedNLUProvider(tts_provider)) {
@@ -318,18 +314,20 @@ OCEntityHandlerResult VoiceUISettingsHandler::postVoiceUISettings(VoiceUIServerA
 }
 
 OCEntityHandlerResult VoiceUISettingsHandler::enableVoiceUIClient(SelectClientInServerAttr attr) {
-    LogInfo("VoiceUISettingsHandler::enableVoiceUIClient");
+    ADK_LOG_INFO("VoiceUISettingsHandler::enableVoiceUIClient");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
-    if ((unpacked.find(std::string(kClient)) == unpacked.end()) || (unpacked.find(std::string(kEnable)) == unpacked.end())) {
-        LogError("INVALID REQUEST");
+    if ((unpacked.find(std::string(kClient)) == unpacked.end()) || (unpacked.find(std::string(kEnable)) == unpacked.end())
+        || (unpacked.find(std::string(kWakewordStatus)) == unpacked.end())) {
+        ADK_LOG_ERROR("INVALID REQUEST");
         return OC_EH_BAD_REQ;
     }
     std::string client = attr.getClient();
     bool enable = attr.getEnable();
+    bool wakeword_status = attr.getWakewordStatus();
     if (client.empty()) {
         return OC_EH_BAD_REQ;
     }
-    if (!adk_ipc_->enableVoiceUIClient(client, enable)) {
+    if (!adk_ipc_->enableVoiceUIClient(client, enable, wakeword_status)) {
         return OC_EH_ERROR;
     }
 
@@ -337,9 +335,9 @@ OCEntityHandlerResult VoiceUISettingsHandler::enableVoiceUIClient(SelectClientIn
 }
 
 OCEntityHandlerResult VoiceUISettingsHandler::startAVSOnboarding() {
-    LogInfo("VoiceUISettingsHandler::startAVSOnboarding");
-    std::string avs{"AVS"};
-    if (!adk_ipc_->startOnboarding(avs)) {
+    ADK_LOG_INFO("VoiceUISettingsHandler::startAVSOnboarding");
+
+    if (!adk_ipc_->startOnboarding("AVS")) {
         return OC_EH_ERROR;
     }
 
@@ -347,7 +345,7 @@ OCEntityHandlerResult VoiceUISettingsHandler::startAVSOnboarding() {
 }
 
 void VoiceUISettingsHandler::voiceUIDbUpdated() {
-    LogInfo("VoiceUISettingsHandler::voiceUIDbUpdated");
+    ADK_LOG_INFO("VoiceUISettingsHandler::voiceUIDbUpdated");
     OCRepresentation rep;
     OCEntityHandlerResult result;
     std::tie(result, rep) = getVoiceUISettings();
@@ -356,7 +354,7 @@ void VoiceUISettingsHandler::voiceUIDbUpdated() {
 
 void VoiceUISettingsHandler::authenticateAvs(std::string url,
     std::string code) {
-    LogInfo("VoiceUISettingsHandler::authenticateAvs");
+    ADK_LOG_INFO("VoiceUISettingsHandler::authenticateAvs");
 
     VoiceUIServerAttr vui_server_attr;
     AuthenticateAVSServerAttr attr;
@@ -366,10 +364,10 @@ void VoiceUISettingsHandler::authenticateAvs(std::string url,
     controller_->notifyVoiceUISettings(vui_server_attr.pack());
 }
 
-void VoiceUISettingsHandler::avsOnBoardingError(std::string client,
+void VoiceUISettingsHandler::avsOnboardingError(std::string client,
     std::string error,
     int reattempt_sec) {
-    LogInfo("VoiceUISettingsHandler::avsOnBoardingError");
+    ADK_LOG_INFO("VoiceUISettingsHandler::avsOnboardingError");
     VoiceUIServerAttr vui_server_attr;
     AVSOnboardingErrorServerAttr attr;
     attr.setClient(client);
@@ -379,13 +377,6 @@ void VoiceUISettingsHandler::avsOnBoardingError(std::string client,
     attr.setReattempt(reattempt_sec);
     vui_server_attr.setAVSOnboardingError(attr);
     controller_->notifyVoiceUISettings(vui_server_attr.pack());
-}
-
-void VoiceUISettingsHandler::avsOnboardingSuccess(bool status) {
-    LogInfo("VoiceUISettingsHandler::avsOnboardingSuccess");
-    VoiceUIServerAttr attr;
-    attr.setAVSOnboarded(status);
-    controller_->notifyVoiceUISettings(attr.pack());
 }
 
 }  // namespace iotivity_iotsys

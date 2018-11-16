@@ -48,15 +48,14 @@ class BluetoothSettingsListener {
     virtual void btAdapterState(bool enabled) = 0;
     virtual void btDeviceDiscoverabilityStateChanged(bool discoverable) = 0;
     virtual void pairedDevices(std::map<std::string, std::string>) = 0;
-    virtual void scanResult(std::string name, std::string address) = 0;
-    virtual void btScanStopped(std::string status) = 0;
-    virtual void btDevicePairStateChanged(std::string name, std::string address,
+    virtual void scanResult(const std::string& name, const std::string& address) = 0;
+    virtual void btScanStopped(const std::string& status) = 0;
+    virtual void btDevicePairStateChanged(const std::string& name, const std::string& address,
         bool paired) = 0;
-    virtual void btDeviceConnectionStateChanged(std::string name,
-        std::string address,
-        bool connected) = 0;
-    virtual void btPairedListCleared(std::string status) = 0;
-    virtual void btError(std::string address, std::string status) = 0;
+    virtual void btDeviceConnectionStateChanged(const std::string& name,
+        const std::string& address, bool connected) = 0;
+    virtual void btPairedListCleared(const std::string& status) = 0;
+    virtual void btError(const std::string& address, const std::string& status) = 0;
 };
 
 }  // namespace iotivity_iotsys

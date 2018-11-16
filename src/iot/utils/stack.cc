@@ -31,14 +31,14 @@
 
 #include <OCPlatform.h>
 
-#include "utils/log.h"
+#include "adk/log.h"
 
 namespace adk {
 namespace iotivity_iotsys {
 
 IoTivityStack::IoTivityStack(ModeType mode)
     : status_{OC_STACK_ERROR} {
-    LogInfo("IoTivityStack: Initializing stack");
+    ADK_LOG_INFO("IoTivityStack: Initializing stack");
     OC::PlatformConfig cfg{OC::ServiceType::InProc, mode,
         static_cast<OCConnectivityType>(CT_IP_USE_V4),
         static_cast<OCConnectivityType>(CT_IP_USE_V4),
@@ -46,7 +46,7 @@ IoTivityStack::IoTivityStack(ModeType mode)
         OC::QualityOfService::HighQos};
 
     OC::OCPlatform::Configure(cfg);
-    LogInfo("IoTivityStack: Initializing stack");
+    ADK_LOG_INFO("IoTivityStack: Initializing stack");
 }
 
 IoTivityStack::~IoTivityStack() {
