@@ -1,0 +1,169 @@
+/*
+ * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are
+ * met:
+ *   * Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ *   * Redistributions in binary form must reproduce the above
+ *     copyright notice, this list of conditions and the following
+ *     disclaimer in the documentation and/or other materials provided
+ *     with the distribution.
+ *   * Neither the name of The Linux Foundation nor the names of its
+ *     contributors may be used to endorse or promote products derived
+ *     from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+ * BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+ * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+ * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+#include "iot/autogen/base_resource_server.h"
+
+#include <OCApi.h>
+#include <OCPlatform.h>
+#include "utils/log.h"
+
+namespace adk {
+namespace iotivity_iotsys {
+using OC::EntityHandler;
+using OC::ObservationInfo;
+using OC::ObserveAction;
+using OC::OCResourceResponse;
+using OC::RequestHandlerFlag;
+
+BaseResourceServer::~BaseResourceServer() {
+    OCStackResult result = OC::OCPlatform::unregisterResource(resource_handle_);
+    if (OC_STACK_OK != result) {
+        LogError("~BaseResourceServer: Unregister failed %d", result);
+    }
+}
+
+bool BaseResourceServer::registerResource(std::string res_uri,
+    const std::string& res_type, const std::string& res_iface,
+    const std::vector<std::string> extra_ifaces,
+    const uint8_t res_prop) {
+    OCStackResult result = OC::OCPlatform::registerResource(resource_handle_,
+        res_uri, res_type, res_iface,
+        [this](std::shared_ptr<OCResourceRequest> request) -> OCEntityHandlerResult {
+            if (!request) {
+                return OC_EH_ERROR;
+            }
+
+            auto flag = request->getRequestHandlerFlag();
+            // Register the Observation request and handle the GET request normally
+            // Observation request is simple GET request with observe flag set in HeaderOptions
+            if ((flag & RequestHandlerFlag::ObserverFlag) == RequestHandlerFlag::ObserverFlag) {
+                observeHandler(request);
+            }
+            if ((flag & RequestHandlerFlag::RequestFlag) == RequestHandlerFlag::RequestFlag) {
+                return requestHandler(request);
+            }
+            LogError("entityHandler: Unsupported request flag %d", flag);
+            return OC_EH_ERROR;
+        },
+        res_prop);
+
+    if (OC_STACK_OK != result) {
+        LogError("registerResource: Failed to register resource %s: %d",
+            res_uri.c_str(), result);
+        return false;
+    }
+
+    /*Bind resource ifaces to Resource*/
+    for (const auto& extra_iface : extra_ifaces) {
+        (void)OC::OCPlatform::bindInterfaceToResource(resource_handle_, extra_iface);
+    }
+    return true;
+}
+
+OCStackResult BaseResourceServer::notify(OCRepresentation rep) {
+    if (interested_observers_.empty()) {
+        return OC_STACK_ERROR;
+    }
+    std::shared_ptr<OCResourceResponse> notifResponse =
+        std::make_shared<OCResourceResponse>();
+    notifResponse->setResourceRepresentation(rep);
+
+    return OC::OCPlatform::notifyListOfObservers(resource_handle_,
+        interested_observers_, notifResponse);
+}
+
+/*Pass on the requests to the application using the Handlers*/
+OCEntityHandlerResult BaseResourceServer::requestHandler(
+    const std::shared_ptr<OCResourceRequest>& request) {
+    LogDebug("BaseResourceServer::requestHandle %s",
+        request->getResourceUri().c_str());
+
+    OCEntityHandlerResult result;
+    auto request_type = request->getRequestType();
+    auto response = std::make_shared<OC::OCResourceResponse>();
+    response->setRequestHandle(request->getRequestHandle());
+    response->setResourceHandle(request->getResourceHandle());
+
+    if (request_type == "GET") {
+        OCRepresentation rep;
+        result = OC_EH_METHOD_NOT_ALLOWED;
+
+        if (get_cb_) {
+            std::tie(result, rep) = get_cb_(request->getQueryParameters());
+        }
+
+        response->setResponseResult(result);
+        if (result == OC_EH_OK) {
+            response->setResourceRepresentation(rep);
+        }
+        if (OC_STACK_OK == OC::OCPlatform::sendResponse(response)) {
+            LogDebug("requestHandle: Sent GET request response");
+        }
+    } else if (request_type == "POST") {
+        /*POST can create new resource or just act like PUT*/
+        OCRepresentation req_rep = request->getResourceRepresentation();
+        OCRepresentation rep;
+        result = OC_EH_METHOD_NOT_ALLOWED;
+
+        if (post_cb_) {
+            std::tie(result, rep) = post_cb_(request->getQueryParameters(), req_rep);
+        }
+
+        response->setResponseResult(result);
+
+        if (result == OC_EH_OK) {
+            response->setResourceRepresentation(rep);
+        }
+        if (OC_STACK_OK == OC::OCPlatform::sendResponse(response)) {
+            LogDebug("requestHandle: Sent POST request response");
+        }
+    } else {
+        result = OC_EH_ERROR;
+        LogError("requestHandle: Unsupported Request Type %s", request_type.c_str());
+    }
+
+    return result;
+}
+
+OCEntityHandlerResult BaseResourceServer::observeHandler(
+    const std::shared_ptr<OCResourceRequest>& request) {
+    ObservationInfo observation_info = request->getObservationInfo();
+    if (ObserveAction::ObserveRegister == observation_info.action) {
+        interested_observers_.push_back(observation_info.obsId);
+    } else if (ObserveAction::ObserveUnregister == observation_info.action) {
+        interested_observers_.erase(std::remove(interested_observers_.begin(),
+                                        interested_observers_.end(),
+                                        observation_info.obsId),
+            interested_observers_.end());
+    }
+
+    return OC_EH_OK;
+}
+
+}  // namespace iotivity_iotsys
+}  // namespace adk

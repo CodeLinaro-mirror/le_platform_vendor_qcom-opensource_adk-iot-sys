@@ -1,0 +1,2 @@
+Checks: 'bugprone-*,clang-analyze-*,clang-diagnostic-*,google-*,misc-*,modernize-*,performance-*,readability-*'
+FormatStyle: file
