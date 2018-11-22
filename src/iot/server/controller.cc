@@ -109,12 +109,12 @@ OCStackResult Controller::init() {
             std::bind(&Controller::startAVSOnboardingPost, this, _1, _2),
         },
         {
-            nullptr,
-            nullptr,
-            nullptr,
-            nullptr,
-            nullptr,
-            nullptr,
+            std::bind(&Controller::zigbeeGet, this, _1),
+            std::bind(&Controller::enableZbAdapterPost, this, _1, _2),
+            std::bind(&Controller::formZbNetworkPost, this, _1, _2),
+            std::bind(&Controller::joinZbNetworkPost, this, _1, _2),
+            std::bind(&Controller::setZbFriendlyNamePost, this, _1, _2),
+            std::bind(&Controller::startZbJoiningPost, this, _1, _2),
         },
     };
     resource_server_ = std::make_unique<ResourceServer>(cb);
@@ -122,6 +122,7 @@ OCStackResult Controller::init() {
     network_settings_handler_ = std::make_unique<NetworkSettingsHandler>(this);
     bluetooth_settings_handler_ = std::make_unique<BluetoothSettingsHandler>(this);
     voiceui_settings_handler_ = std::make_unique<VoiceUISettingsHandler>(this);
+    zigbee_settings_handler_ = std::make_unique<ZigbeeSettingsHandler>(this);
 
     OC::OCPlatform::startPresence(0);
     return OC_STACK_OK;
@@ -160,6 +161,15 @@ void Controller::notifyVoiceUISettings(const OC::OCRepresentation& rep) {
     OCStackResult result = resource_server_->notifyVoiceUI(rep);
     if (OC_STACK_OK != result) {
         ADK_LOG_ERROR("Controller::notifyVoiceUISettings notify failed result code: %d",
+            static_cast<std::underlying_type<OCStackResult>::type>(result));
+    }
+}
+
+void Controller::notifyZigbeeSettings(const OC::OCRepresentation& rep) {
+    ADK_LOG_INFO("Controller::notifyZigbeeSettings");
+    OCStackResult result = resource_server_->notifyZigbee(rep);
+    if (OC_STACK_OK != result) {
+        ADK_LOG_ERROR("Controller::notifyZigbeeSettings notify failed result code: %d",
             static_cast<std::underlying_type<OCStackResult>::type>(result));
     }
 }
@@ -366,5 +376,49 @@ CrudReturnType Controller::startAVSOnboardingPost(
     return makeCrudReturn(voiceui_settings_handler_->startAVSOnboarding());
 }
 
+CrudReturnType Controller::zigbeeGet(
+    const QueryParamsMap& /*qp*/) {
+    ADK_LOG_INFO("Controller::zigbeeGet");
+    ZigbeeServerAttr attr;
+    attr.setAdapterState(ZigbeeServerAttr::AdapterState::kUnknown);
+    attr.setCoordinatorState(ZigbeeServerAttr::CoordinatorState::kUnknown);
+    return makeCrudReturn(OC_EH_OK, attr.pack());
+}
+
+CrudReturnType Controller::enableZbAdapterPost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
+    ADK_LOG_INFO("Controller::enableZbAdapterPost");
+    EnableZbAdapterInServerAttr attr;
+    attr.unpack(req_rep);
+    return makeCrudReturn(zigbee_settings_handler_->enable(attr));
+}
+
+CrudReturnType Controller::formZbNetworkPost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
+    ADK_LOG_INFO("Controller::formZbNetworkPost");
+    return makeCrudReturn(zigbee_settings_handler_->formNetwork());
+}
+
+CrudReturnType Controller::joinZbNetworkPost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
+    ADK_LOG_INFO("Controller::joinZbNetworkPost");
+    return makeCrudReturn(zigbee_settings_handler_->joinNetwork());
+}
+
+CrudReturnType Controller::setZbFriendlyNamePost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
+    ADK_LOG_INFO("Controller::setZbFriendlyNamePost");
+    SetZbFriendlyNameInServerAttr attr;
+    attr.unpack(req_rep);
+    return makeCrudReturn(zigbee_settings_handler_->setFriendlyName(attr));
+}
+
+CrudReturnType Controller::startZbJoiningPost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
+    ADK_LOG_INFO("Controller::startZbJoiningPost");
+    TimeoutSecInServerAttr attr;
+    attr.unpack(req_rep);
+    return makeCrudReturn(zigbee_settings_handler_->startJoining(attr));
+}
 }  // namespace iotivity_iotsys
 }  // namespace adk

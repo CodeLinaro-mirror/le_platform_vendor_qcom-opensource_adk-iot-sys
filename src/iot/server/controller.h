@@ -40,6 +40,7 @@
 #include "iot/server/network_settings_handler.h"
 #include "iot/server/system_settings_handler.h"
 #include "iot/server/voiceui_settings_handler.h"
+#include "iot/server/zigbee_settings_handler.h"
 
 namespace adk {
 namespace iotivity_iotsys {
@@ -60,6 +61,7 @@ class Controller {
     void notifyNetworkSettings(const OC::OCRepresentation& rep);
     void notifySystemSettings(const OC::OCRepresentation& rep);
     void notifyVoiceUISettings(const OC::OCRepresentation& rep);
+    void notifyZigbeeSettings(const OC::OCRepresentation& rep);
 
  private:
     OCStackResult setDeviceInfo();
@@ -116,11 +118,26 @@ class Controller {
     CrudReturnType startAVSOnboardingPost(
         const QueryParamsMap& qp, const OCRepresentation& req_rep);
 
+    // Zigbee Settings
+    CrudReturnType zigbeeGet(
+        const QueryParamsMap& qp);
+    CrudReturnType enableZbAdapterPost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+    CrudReturnType formZbNetworkPost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+    CrudReturnType joinZbNetworkPost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+    CrudReturnType setZbFriendlyNamePost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+    CrudReturnType startZbJoiningPost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+
  private:
     std::unique_ptr<BluetoothSettingsHandler> bluetooth_settings_handler_;
     std::unique_ptr<NetworkSettingsHandler> network_settings_handler_;
     std::unique_ptr<SystemSettingsHandler> system_settings_handler_;
     std::unique_ptr<VoiceUISettingsHandler> voiceui_settings_handler_;
+    std::unique_ptr<ZigbeeSettingsHandler> zigbee_settings_handler_;
 
     std::unique_ptr<ResourceServer> resource_server_;
     const std::string device_type_;

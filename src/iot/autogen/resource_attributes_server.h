@@ -705,7 +705,7 @@ class SelectClientInServerAttr {
 
 class SetZbFriendlyNameInServerAttr {
  public:
-    std::string getDeviceIdentifier() const {
+    int getDeviceIdentifier() const {
         return device_identifier_;
     }
 
@@ -713,8 +713,8 @@ class SetZbFriendlyNameInServerAttr {
         return friendly_name_;
     }
 
-    void setDeviceIdentifier(std::string device_identifier) {
-        device_identifier_ = std::move(device_identifier);
+    void setDeviceIdentifier(int device_identifier) {
+        device_identifier_ = device_identifier;
         packed_attributes_.emplace(kDeviceIdentifier);
     }
 
@@ -734,7 +734,7 @@ class SetZbFriendlyNameInServerAttr {
     std::unordered_set<std::string> packed_attributes_;
     std::unordered_set<std::string> unpacked_attributes_;
 
-    std::string device_identifier_;
+    int device_identifier_;
     std::string friendly_name_;
 };
 
@@ -1140,7 +1140,7 @@ class VoiceUIServerAttr {
 
 class ZbDeviceServerAttr {
  public:
-    std::string getDeviceIdentifier() const {
+    int getDeviceIdentifier() const {
         return device_identifier_;
     }
 
@@ -1152,8 +1152,8 @@ class ZbDeviceServerAttr {
         return friendly_name_;
     }
 
-    void setDeviceIdentifier(std::string device_identifier) {
-        device_identifier_ = std::move(device_identifier);
+    void setDeviceIdentifier(int device_identifier) {
+        device_identifier_ = device_identifier;
         packed_attributes_.emplace(kDeviceIdentifier);
     }
 
@@ -1178,51 +1178,16 @@ class ZbDeviceServerAttr {
     std::unordered_set<std::string> packed_attributes_;
     std::unordered_set<std::string> unpacked_attributes_;
 
-    std::string device_identifier_;
+    int device_identifier_;
     std::string device_type_;
     std::string friendly_name_;
-};
-
-class ZbErrorServerAttr {
- public:
-    std::string getIdentifier() const {
-        return identifier_;
-    }
-
-    std::string getStatus() const {
-        return status_;
-    }
-
-    void setIdentifier(std::string identifier) {
-        identifier_ = std::move(identifier);
-        packed_attributes_.emplace(kIdentifier);
-    }
-
-    void setStatus(std::string status) {
-        status_ = std::move(status);
-        packed_attributes_.emplace(kStatus);
-    }
-
-    std::unordered_set<std::string> unpackedAttributes() {
-        return unpacked_attributes_;
-    }
-
-    OCRepresentation pack() const;
-    void unpack(const OCRepresentation& rep);
-
- private:
-    std::unordered_set<std::string> packed_attributes_;
-    std::unordered_set<std::string> unpacked_attributes_;
-
-    std::string identifier_;
-    std::string status_;
 };
 
 class ZbSignalServerAttr {
  public:
     enum class SignalName {
-        kJoiningStopped,
-        kJoiningStarted,
+        kNetworkFormed,
+        kNetworkJoined,
         kUnknown,
     };
 
@@ -1230,7 +1195,7 @@ class ZbSignalServerAttr {
         return signal_name_;
     }
 
-    std::string getStatus() const {
+    bool getStatus() const {
         return status_;
     }
 
@@ -1239,8 +1204,8 @@ class ZbSignalServerAttr {
         packed_attributes_.emplace(kSignalName);
     }
 
-    void setStatus(std::string status) {
-        status_ = std::move(status);
+    void setStatus(bool status) {
+        status_ = status;
         packed_attributes_.emplace(kStatus);
     }
 
@@ -1260,7 +1225,7 @@ class ZbSignalServerAttr {
     std::unordered_set<std::string> unpacked_attributes_;
 
     SignalName signal_name_;
-    std::string status_;
+    bool status_;
 };
 
 class ZigbeeServerAttr {
@@ -1291,7 +1256,7 @@ class ZigbeeServerAttr {
         return coordinator_state_;
     }
 
-    ZbErrorServerAttr getError() const {
+    std::string getError() const {
         return error_;
     }
 
@@ -1317,7 +1282,7 @@ class ZigbeeServerAttr {
         packed_attributes_.emplace(kCoordinatorState);
     }
 
-    void setError(ZbErrorServerAttr error) {
+    void setError(std::string error) {
         error_ = std::move(error);
         packed_attributes_.emplace(kError);
     }
@@ -1342,6 +1307,7 @@ class ZigbeeServerAttr {
     }
 
     OCRepresentation pack() const;
+    void unpack(const OCRepresentation& rep);
 
  private:
     AdapterState adapterStateFromString(const std::string& str) const;
@@ -1357,7 +1323,7 @@ class ZigbeeServerAttr {
 
     AdapterState adapter_state_;
     CoordinatorState coordinator_state_;
-    ZbErrorServerAttr error_;
+    std::string error_;
     std::vector<ZbDeviceServerAttr> joined_devices_;
     JoiningState joining_state_;
     ZbSignalServerAttr signal_;

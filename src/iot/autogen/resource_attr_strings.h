@@ -134,7 +134,6 @@ const char kError[] = "error";
 const char kEthernetAdapter[] = "ethernetAdapter";
 const char kFirmwareVersion[] = "firmwareVersion";
 const char kFriendlyName[] = "friendlyName";
-const char kIdentifier[] = "identifier";
 const char kJoinedDevices[] = "joinedDevices";
 const char kJoiningState[] = "joiningState";
 const char kMacAddress[] = "macAddress";
