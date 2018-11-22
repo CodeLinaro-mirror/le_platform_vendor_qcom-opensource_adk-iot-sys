@@ -9,7 +9,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(GNUInstallDirs)
-
 set(IOTSYS_CONFIG_FILENAME "" CACHE STRING "Default config file. If not set, 'iotsys.db' in the same location as the binary will be used")
 
 # !! Thread detection must be done before adding the asan parameters.
@@ -21,15 +20,8 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(IOTIVITY REQUIRED iotivity)
 
 pkg_check_modules(DBUSCPP dbus-cpp>=5.0 REQUIRED)
+pkg_check_modules(ADK_MESSAGE_SERVICE adk-message-service REQUIRED)
 
-find_library(ADK_IPC_LIB adk-ipc)
-if (NOT ADK_IPC_LIB)
-    message(FATAL_ERROR "adk-ipc library not found")
-endif()
-find_path(ADK_IPC_INCLUDE adk/ipc)
-if (NOT ADK_IPC_INCLUDE)
-    message(FATAL_ERROR "adk-ipc headers not found")
-endif()
 find_library(ADK_CONFIG_LIB adk-config)
 if (NOT ADK_CONFIG_LIB)
     message(FATAL_ERROR "adk-config library not found")
@@ -70,7 +62,7 @@ install(TARGETS ${PROJECT_NAME} DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 target_include_directories(${PROJECT_LIBNAME} PUBLIC
     src
-    ${ADK_IPC_INCLUDE}
+    ${ADK_MESSAGE_SERVICE_INCLUDE}
     ${ADK_CONFIG_INCLUDE}
     )
 target_include_directories(${PROJECT_LIBNAME} SYSTEM PUBLIC
@@ -84,6 +76,7 @@ set(PROJECT_LIBNAME_LDFLAGS
     ${ADK_CONFIG_LIB}
     ${DBUSCPP_LDFLAGS}
     ${IOTIVITY_LDFLAGS}
+    ${ADK_MESSAGE_SERVICE_LIBRARIES}
     )
 
 target_compile_options(${PROJECT_LIBNAME} PUBLIC
@@ -98,7 +91,9 @@ if (VOICEUI_CONFIG_FILENAME)
     target_compile_definitions(${PROJECT_NAME} PRIVATE -DVOICEUI_CONFIG_FILENAME="${VOICEUI_CONFIG_FILENAME}")
 endif()
 
-target_link_libraries(${PROJECT_NAME} ${PROJECT_LIBNAME_LDFLAGS} Threads::Threads)
+target_link_libraries(${PROJECT_NAME}
+  ${PROJECT_LIBNAME_LDFLAGS}
+  Threads::Threads)
 
 enable_testing()
 

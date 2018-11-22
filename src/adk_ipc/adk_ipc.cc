@@ -36,93 +36,93 @@
 namespace adk {
 namespace iotivity_iotsys {
 
-static const char kIpcConnectivityManagerNamespace[] = "connectivity";
-static const char kIpcVoiceUINamespace[] = "Voiceui";
-static const char kIpcIotSysNamespace[] = "iotsys";
+static const char kIPCName[] = "iotsys";
+
+AdkIpc::AdkIpc()
+    : message_service_(kIPCName) {
+}
 
 AdkIpc* AdkIpc::getInstance() {
     static AdkIpc instance;
     return &instance;
 }
 
-AdkIpc::AdkIpc()
-    : adk::ipc::Listener("com.qualcomm.qti.adk.Events1"), adk::ipc::Emitter("com.qualcomm.qti.adk.iotsys.status1") {
-}
+bool AdkIpc::Start() {
+    if (!message_service_.Initialise()) {
+        return false;
+    }
 
-bool AdkIpc::LaunchConnection() {
-    return adk::ipc::Listener::LaunchConnection() && adk::ipc::Emitter::LaunchConnection();
-}
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityWifiConnected,
+        std::bind(&AdkIpc::wifiConnected, this, std::placeholders::_1));
 
-bool AdkIpc::StartSignalListeners() {
-    LogInfo("AdkIpc::StartSignalListeners");
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtEnabled,
+        std::bind(&AdkIpc::btAdapterEnabled, this, std::placeholders::_1));
 
-    // wifi signals
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::wifiConnected, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "wifi.connected"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::wifiDisconnected, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "wifi.disconnected"}});
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtDisabled,
+        std::bind(&AdkIpc::btAdapterDisabled, this, std::placeholders::_1));
 
-    // bt signals
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btAdapterEnabled, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.enabled"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btAdapterDisabled, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.disabled"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btDeviceConnected, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.connected"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btDeviceDisconnected, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.disconnected"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btScanResult, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.scan_result"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btScanStopped, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.scan_stopped"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btErrorResponse, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.error_response"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btDevicePaired, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.paired"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btDeviceUnpaired, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.unpaired"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btPairedListCleared, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.cleared_paired_list"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btGetPairedDevicesResult, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.paired_list"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btDiscoverable, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.discoverable"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::btAdapterState, this, std::placeholders::_1),
-        {{0, kIpcConnectivityManagerNamespace}, {1, "bt.state"}});
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtConnected,
+        std::bind(&AdkIpc::btDeviceConnected, this, std::placeholders::_1));
 
-    // voice ui signals
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::voiceUIDbUpdated, this, std::placeholders::_1),
-        {{0, kIpcVoiceUINamespace}, {1, "voiceui_db_updated"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::authenticateAvs, this, std::placeholders::_1),
-        {{0, kIpcVoiceUINamespace}, {1, "authenticate_avs"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::avsOnBoardingError, this, std::placeholders::_1),
-        {{0, kIpcVoiceUINamespace}, {1, "onboarding_error"}});
-    ListenMessageSignalWithArgs(
-        std::bind(&AdkIpc::avsOnboardingSuccess, this, std::placeholders::_1),
-        {{0, kIpcVoiceUINamespace}, {1, "onboarding_success"}});
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtDisconnected,
+        std::bind(&AdkIpc::btDeviceDisconnected, this, std::placeholders::_1));
 
-    return true;
-}
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtScanresult,
+        std::bind(&AdkIpc::btScanResult, this, std::placeholders::_1));
 
-bool AdkIpc::StartServerService() {
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtScanstopped,
+        std::bind(&AdkIpc::btScanStopped, this, std::placeholders::_1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtErrorresponse,
+        std::bind(&AdkIpc::btErrorResponse, this, std::placeholders::_1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtPaired,
+        std::bind(&AdkIpc::btDevicePaired, this, std::placeholders::_1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtUnpaired,
+        std::bind(&AdkIpc::btDeviceUnpaired, this, std::placeholders::_1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtClearpairedlist,
+        std::bind(&AdkIpc::btPairedListCleared, this, std::placeholders::_1));
+
+    message_service_.Subscribe(adk::msg::AdkMessage::kConnectivityBtPairlist,
+        std::bind(&AdkIpc::btGetPairedDevicesResult, this,
+            std::placeholders::_1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtDiscoverable,
+        std::bind(&AdkIpc::btDiscoverable, this, std::placeholders::_1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityBtState,
+        std::bind(&AdkIpc::btAdapterState, this, std::placeholders::_1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kVoiceuiDatabaseUpdated,
+        std::bind(&AdkIpc::voiceUIDbUpdated, this, std::placeholders::_1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kVoiceuiAuthenticateAvs,
+        std::bind(&AdkIpc::authenticateAvs, this, std::placeholders::_1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kVoiceuiAvsOnboardingError,
+        std::bind(&AdkIpc::avsOnBoardingError, this, std::placeholders::_1));
+    //    ListenMessageSignalWithArgs(
+    //        std::bind(&AdkIpc::wifiDisconnected, this, std::placeholders::_1),
+    //        {{0, kIpcConnectivityManagerNamespace}, {1, "wifi.disconnected"}});
+
     return true;
 }
 
@@ -145,13 +145,15 @@ void AdkIpc::registerVoiceUISettingsListener(
     voiceui_settings_listener_ = listener;
 }
 
-bool AdkIpc::deviceFriendlyNameChanged(const std::string& device_friendly_name) {
+bool AdkIpc::deviceFriendlyNameChanged(
+    const std::string& device_friendly_name) {
     LogInfo("AdkIpc::deviceFriendlyNameChanged");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("name", AdkVariant::encode<std::string>(device_friendly_name));
-    auto event = std::make_tuple(kIpcIotSysNamespace,
-        "device_friendly_name_updated", args);
-    if (!EmitMessageSignal(event)) {
+
+    adk::msg::AdkMessage message;
+    auto name_changed_message =
+        message.mutable_iotsys_device_friendly_name_updated();
+    name_changed_message->set_name(device_friendly_name);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::deviceFriendlyNameChanged failed to send the ipc signal");
         return false;
     }
@@ -160,14 +162,11 @@ bool AdkIpc::deviceFriendlyNameChanged(const std::string& device_friendly_name) 
 
 bool AdkIpc::enableVoiceUI(bool enable) {
     LogInfo("AdkIpc::enableVoiceUI");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("voiceui", AdkVariant::encode<bool>(enable));
-    std::string command{"disable"};
-    if (enable) {
-        command = "enable";
-    }
-    auto event = std::make_tuple(kIpcVoiceUINamespace, command, args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto status_message = message.mutable_voiceui_status();
+    status_message->set_client("ALL");
+    status_message->set_status(enable);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::enableVoiceUI failed to send the ipc signal");
         return false;
     }
@@ -176,14 +175,11 @@ bool AdkIpc::enableVoiceUI(bool enable) {
 
 bool AdkIpc::enableVoiceUIClient(const std::string& client, bool enable) {
     LogInfo("AdkIpc::enableVoiceUIClient");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("client", AdkVariant::encode<std::string>(client));
-    std::string command{"disable_client"};
-    if (enable) {
-        command = "enable_client";
-    }
-    auto event = std::make_tuple(kIpcVoiceUINamespace, command, args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto status_message = message.mutable_voiceui_status();
+    status_message->set_client(client);
+    status_message->set_status(enable);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::enableVoiceUIClient failed to send the ipc signal");
         return false;
     }
@@ -192,11 +188,10 @@ bool AdkIpc::enableVoiceUIClient(const std::string& client, bool enable) {
 
 bool AdkIpc::setDefaultVoiceUIClient(const std::string& client) {
     LogInfo("AdkIpc::setDefaultVoiceUIClient");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("client", AdkVariant::encode<std::string>(client));
-    auto event =
-        std::make_tuple(kIpcVoiceUINamespace, "set_default_client", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto default_client_message = message.mutable_voiceui_set_default_client();
+    default_client_message->set_client(client);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::setDefaultVoiceUIClient failed to send the ipc signal");
         return false;
     }
@@ -205,10 +200,10 @@ bool AdkIpc::setDefaultVoiceUIClient(const std::string& client) {
 
 bool AdkIpc::setAvsLocale(const std::string& locale) {
     LogInfo("AdkIpc::setAvsLocale");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("locale", AdkVariant::encode<std::string>(locale));
-    auto event = std::make_tuple(kIpcVoiceUINamespace, "set_avs_locale", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto avs_locale_message = message.mutable_voiceui_set_avs_locale();
+    avs_locale_message->set_locale(locale);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::setAvsLocale failed to send the ipc signal");
         return false;
     }
@@ -217,10 +212,10 @@ bool AdkIpc::setAvsLocale(const std::string& locale) {
 
 bool AdkIpc::startOnboarding(const std::string& client) {
     LogInfo("AdkIpc::startOnboarding");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("client", AdkVariant::encode<std::string>(client));
-    auto event = std::make_tuple(kIpcVoiceUINamespace, "start_onboarding", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto start_onboarding_message = message.mutable_voiceui_start_onboarding();
+    start_onboarding_message->set_client(client);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::startOnboarding failed to send the ipc signal");
         return false;
     }
@@ -229,11 +224,11 @@ bool AdkIpc::startOnboarding(const std::string& client) {
 
 bool AdkIpc::setModularClientAlertFile(const std::string& path) {
     LogInfo("AdkIpc::setModularClientAlertFile");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("path", AdkVariant::encode<std::string>(path));
-    auto event =
-        std::make_tuple(kIpcVoiceUINamespace, "set_modular_client_props", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto modular_client_props_message =
+        message.mutable_voiceui_set_modular_client_props();
+    modular_client_props_message->set_path(path);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::setModularClientAlertFile failed to send the ipc signal");
         return false;
     }
@@ -242,50 +237,50 @@ bool AdkIpc::setModularClientAlertFile(const std::string& path) {
 
 bool AdkIpc::setModularClientLanguage(const std::string& lang) {
     LogInfo("AdkIpc::setModularClientLanguage");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("language", AdkVariant::encode<std::string>(lang));
-    auto event =
-        std::make_tuple(kIpcVoiceUINamespace, "set_modular_client_props", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto modular_client_props_message =
+        message.mutable_voiceui_set_modular_client_props();
+    modular_client_props_message->set_language(lang);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::setModularClientLanguage failed to send the ipc signal");
         return false;
     }
     return true;
 }
 
-bool AdkIpc::setSelectedASRProvider(const std::string& asr_provider) {
+bool AdkIpc::setSelectedASRProvider(const std::string& asrProvider) {
     LogInfo("AdkIpc::setSelectedASRProvider");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("asr", AdkVariant::encode<std::string>(asr_provider));
-    auto event =
-        std::make_tuple(kIpcVoiceUINamespace, "set_modular_client_props", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto modular_client_props_message =
+        message.mutable_voiceui_set_modular_client_props();
+    modular_client_props_message->set_asr(asrProvider);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::setSelectedASRProvider failed to send the ipc signal");
         return false;
     }
     return true;
 }
 
-bool AdkIpc::setSelectedTTSProvider(const std::string& tts_provider) {
+bool AdkIpc::setSelectedTTSProvider(const std::string& ttsProvider) {
     LogInfo("AdkIpc::setSelectedTTSProvider");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("tts", AdkVariant::encode<std::string>(tts_provider));
-    auto event =
-        std::make_tuple(kIpcVoiceUINamespace, "set_modular_client_props", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto modular_client_props_message =
+        message.mutable_voiceui_set_modular_client_props();
+    modular_client_props_message->set_tts(ttsProvider);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::setSelectedTTSProvider failed to send the ipc signal");
         return false;
     }
     return true;
 }
 
-bool AdkIpc::setSelectedNLUProvider(const std::string& nlu_provider) {
+bool AdkIpc::setSelectedNLUProvider(const std::string& nluProvider) {
     LogInfo("AdkIpc::setSelectedNLUProvider");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("nlu", AdkVariant::encode<std::string>(nlu_provider));
-    auto event =
-        std::make_tuple(kIpcVoiceUINamespace, "set_modular_client_props", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto modular_client_props_message =
+        message.mutable_voiceui_set_modular_client_props();
+    modular_client_props_message->set_nlu(nluProvider);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::setSelectedNLUProvider failed to send the ipc signal");
         return false;
     }
@@ -294,17 +289,13 @@ bool AdkIpc::setSelectedNLUProvider(const std::string& nlu_provider) {
 
 bool AdkIpc::enableBt(bool enable) {
     LogInfo("AdkIpc::enableBt");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("key", AdkVariant::encode<std::string>(""));
-    std::string command;
+    adk::msg::AdkMessage message;
     if (enable) {
-        command = "bt.enable";
+        message.mutable_connectivity_bt_enable();
     } else {
-        command = "bt.disable";
+        message.mutable_connectivity_bt_disable();
     }
-    auto event =
-        std::make_tuple(kIpcConnectivityManagerNamespace, command, args);
-    if (!EmitMessageSignal(event)) {
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::enableBt failed to send the ipc signal");
         return false;
     }
@@ -313,11 +304,9 @@ bool AdkIpc::enableBt(bool enable) {
 
 bool AdkIpc::startBtScan() {
     LogInfo("AdkIpc::startBtScan");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("key", AdkVariant::encode<std::string>(""));
-    auto event =
-        std::make_tuple(kIpcConnectivityManagerNamespace, "bt.scan_start", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_bt_scanstart();
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::startBtScan failed to send the ipc signal");
         return false;
     }
@@ -326,11 +315,9 @@ bool AdkIpc::startBtScan() {
 
 bool AdkIpc::stopBtScan() {
     LogInfo("AdkIpc::stopBtScan");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("key", AdkVariant::encode<std::string>(""));
-    auto event =
-        std::make_tuple(kIpcConnectivityManagerNamespace, "bt.scan_stop", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_bt_scanstop();
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::stopBtScan failed to send the ipc signal");
         return false;
     }
@@ -339,11 +326,10 @@ bool AdkIpc::stopBtScan() {
 
 bool AdkIpc::pairBtDevice(const std::string& address) {
     LogInfo("AdkIpc::pairBtDevice");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("address", AdkVariant::encode<std::string>(address));
-    auto event =
-        std::make_tuple(kIpcConnectivityManagerNamespace, "bt.pair", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto pair_device_message = message.mutable_connectivity_bt_pair();
+    pair_device_message->set_address(address);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::pairBtDevice failed to send the ipc signal");
         return false;
     }
@@ -352,11 +338,10 @@ bool AdkIpc::pairBtDevice(const std::string& address) {
 
 bool AdkIpc::unpairBtDevice(const std::string& address) {
     LogInfo("AdkIpc::unpairBtDevice");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("address", AdkVariant::encode<std::string>(address));
-    auto event =
-        std::make_tuple(kIpcConnectivityManagerNamespace, "bt.unpair", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto pair_device_message = message.mutable_connectivity_bt_unpair();
+    pair_device_message->set_address(address);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::unpairBtDevice failed to send the ipc signal");
         return false;
     }
@@ -365,11 +350,9 @@ bool AdkIpc::unpairBtDevice(const std::string& address) {
 
 bool AdkIpc::getPairedBtDevices() {
     LogInfo("AdkIpc::getPairedBtDevices");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("key", AdkVariant::encode<std::string>(""));
-    auto event = std::make_tuple(kIpcConnectivityManagerNamespace,
-        "bt.get_paired_list", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_bt_getpairedlist();
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::getPairedBtDevices failed to send the ipc signal");
         return false;
     }
@@ -378,11 +361,10 @@ bool AdkIpc::getPairedBtDevices() {
 
 bool AdkIpc::connectBtDevice(const std::string& address) {
     LogInfo("AdkIpc::connectBtDevice");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("address", AdkVariant::encode<std::string>(address));
-    auto event =
-        std::make_tuple(kIpcConnectivityManagerNamespace, "bt.connect", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto connect_message = message.mutable_connectivity_bt_connect();
+    connect_message->set_address(address);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::connectBtDevice failed to send the ipc signal");
         return false;
     }
@@ -391,11 +373,10 @@ bool AdkIpc::connectBtDevice(const std::string& address) {
 
 bool AdkIpc::disconnectBtDevice(const std::string& address) {
     LogInfo("AdkIpc::disconnectBtDevice");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("address", AdkVariant::encode<std::string>(address));
-    auto event =
-        std::make_tuple(kIpcConnectivityManagerNamespace, "bt.disconnect", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto disconnect_message = message.mutable_connectivity_bt_disconnect();
+    disconnect_message->set_address(address);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::disconnectBtDevice failed to send the ipc signal");
         return false;
     }
@@ -404,10 +385,9 @@ bool AdkIpc::disconnectBtDevice(const std::string& address) {
 
 bool AdkIpc::clearPairedBtDevices() {
     LogInfo("AdkIpc::clearPairedBtDevices");
-    std::map<std::string, AdkVariant> args;
-    auto event = std::make_tuple(kIpcConnectivityManagerNamespace,
-        "bt.clear_paired_list", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_bt_clearpairedlist();
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::clearPairedBtDevices failed to send the ipc signal");
         return false;
     }
@@ -416,11 +396,10 @@ bool AdkIpc::clearPairedBtDevices() {
 
 bool AdkIpc::enterBtDiscoveryMode(int timeoutSecs) {
     LogInfo("AdkIpc::enterBtDiscoveryMode");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("timeout", AdkVariant::encode<std::string>(std::to_string(timeoutSecs)));
-    auto event = std::make_tuple(kIpcConnectivityManagerNamespace,
-        "bt.set_discoverable", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    auto discoverable_message = message.mutable_connectivity_bt_setdiscoverable();
+    discoverable_message->set_timeout(timeoutSecs);
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::enterBtDiscoveryMode failed to send the ipc signal");
         return false;
     }
@@ -429,11 +408,9 @@ bool AdkIpc::enterBtDiscoveryMode(int timeoutSecs) {
 
 bool AdkIpc::getBtAdapterState() {
     LogInfo("AdkIpc::getBtAdapterState");
-    std::map<std::string, AdkVariant> args;
-    args.emplace("key", AdkVariant::encode<std::string>(""));
-    auto event =
-        std::make_tuple(kIpcConnectivityManagerNamespace, "bt.get_state", args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_bt_getstate();
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::getBtAdapterState failed to send the ipc signal");
         return false;
     }
@@ -442,43 +419,37 @@ bool AdkIpc::getBtAdapterState() {
 
 bool AdkIpc::cancelBtDiscoveryMode() {
     LogInfo("AdkIpc::cancelBtDiscoveryMode");
-    std::map<std::string, AdkVariant> args;
-    auto event = std::make_tuple(
-        kIpcConnectivityManagerNamespace, "bt.exit_discoverable",
-        args);
-    if (!EmitMessageSignal(event)) {
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_bt_setdiscoverable();
+    if (!message_service_.Send(message)) {
         LogError("AdkIpc::cancelBtDiscoveryMode failed to send the ipc signal");
         return false;
     }
     return true;
 }
 
-void AdkIpc::wifiConnected(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::wifiConnected(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
+
     std::string ssid, rssi;
     LogInfo("AdkIpc::wifiConnected namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (network_settings_listener_ != nullptr) {
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::wifiConnected %s : %s", key.c_str(), value.c_str());
-        }
-
-        network_settings_listener_->wifiConnected(keyValue["ssid"], keyValue["rssi"]);
+        ssid = message.connectivity_wifi_connected().ssid();
+        // wifi connected response does not contain a rssi field.
+        rssi = message.connectivity_wifi_connected().ssid();
+        network_settings_listener_->wifiConnected(ssid, rssi);
     } else {
         LogError("AdkIpc::wifiConnected no registered listener found");
     }
-}
+}  // namespace iotivity_iotsys
 
-void AdkIpc::wifiDisconnected(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::wifiDisconnected(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::wifiDisconnected namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (network_settings_listener_ != nullptr) {
@@ -488,49 +459,29 @@ void AdkIpc::wifiDisconnected(AdkMessageSignalPayload message) {
     }
 }
 
-void AdkIpc::btAdapterEnabled(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btAdapterEnabled(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btAdapterEnabled namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btAdapterEnabled %s : %s", key.c_str(), value.c_str());
-        }
-        if (keyValue["status"] == "success") {
+        if (message.connectivity_bt_enabled().status() == "success") {
             bt_settings_listener_->btAdapterState(true);
         } else {
-            LogError("AdkIpc::btAdapterEnabled enable failed");
+            LogError("AdkIpc::wifiDisconnected no registered listener found");
         }
-
-    } else {
-        LogError("AdkIpc::btAdapterEnabled no registered listener found");
     }
 }
 
-void AdkIpc::btAdapterDisabled(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btAdapterDisabled(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btAdapterDisabled namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btAdapterDisabled %s : %s", key.c_str(), value.c_str());
-        }
-
-        if (keyValue["status"] == "success") {
+        if (message.connectivity_bt_disabled().status() == "success") {
             bt_settings_listener_->btAdapterState(false);
         } else {
             LogError("AdkIpc::btAdapterDisabled disable failed");
@@ -540,207 +491,147 @@ void AdkIpc::btAdapterDisabled(AdkMessageSignalPayload message) {
     }
 }
 
-void AdkIpc::btDeviceConnected(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btDeviceConnected(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btDeviceConnected namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
 
     if (bt_settings_listener_ != nullptr) {
         std::string address, name;
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btDeviceConnected %s : %s", key.c_str(), value.c_str());
-        }
-
-        bt_settings_listener_->btDeviceConnectionStateChanged(
-            keyValue["name"], keyValue["address"], true);
+        address = message.connectivity_bt_connected().address();
+        // bt connected response does not contain a name field.
+        name = message.connectivity_bt_connected().address();
+        bt_settings_listener_->btDeviceConnectionStateChanged(name, address, true);
     } else {
         LogError("AdkIpc::btDeviceConnected no registered listener found");
     }
 }
 
-void AdkIpc::btDeviceDisconnected(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btDeviceDisconnected(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btDeviceDisconnected namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btDeviceDisconnected %s : %s", key.c_str(),
-                value.c_str());
-        }
-        bt_settings_listener_->btDeviceConnectionStateChanged(
-            keyValue["name"], keyValue["address"], false);
+        std::string address, name;
+        address = message.connectivity_bt_disconnected().address();
+        // bt disconnected response does not contain a name field.
+        name = message.connectivity_bt_disconnected().address();
+        bt_settings_listener_->btDeviceConnectionStateChanged(name, address, false);
     } else {
         LogError("AdkIpc::btDeviceDisconnected no registered listener found");
     }
 }  // namespace iotivity_iotsys
 
-void AdkIpc::btScanResult(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btScanResult(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btScanResult namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btScanResult %s:%s", key.c_str(), value.c_str());
-        }
-        bt_settings_listener_->scanResult(keyValue["name"], keyValue["address"]);
+        std::string address, name;
+        address = message.connectivity_bt_scanresult().address();
+        name = message.connectivity_bt_scanresult().name();
+        bt_settings_listener_->scanResult(name, address);
     } else {
         LogError("AdkIpc::btScanResult no registered listener found");
     }
 }
 
-void AdkIpc::btErrorResponse(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btErrorResponse(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btErrorResponse namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
-        std::string msg;
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btErrorResponse %s : %s", key.c_str(), value.c_str());
-        }
-
-        bt_settings_listener_->btError(keyValue["address"], keyValue["status"]);
+        std::string address = message.connectivity_bt_errorresponse().address();
+        std::string status = message.connectivity_bt_errorresponse().status();
+        bt_settings_listener_->btError(address, status);
     } else {
         LogError("AdkIpc::btErrorResponse no registered listener found");
     }
 }
 
-void AdkIpc::btScanStopped(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btScanStopped(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btScanStopped namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btScanStopped %s:%s", key.c_str(), value.c_str());
-        }
-
-        bt_settings_listener_->btScanStopped(keyValue["status"]);
+        bt_settings_listener_->btScanStopped(
+            message.connectivity_bt_scanstopped().status());
     } else {
         LogError("AdkIpc::btScanStopped no registered listener found");
     }
 }
 
-void AdkIpc::btDevicePaired(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btDevicePaired(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btDevicePaired namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
 
     if (bt_settings_listener_ != nullptr) {
         std::string address, name;
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btDevicePaired %s:%s", key.c_str(), value.c_str());
-        }
-
-        bt_settings_listener_->btDevicePairStateChanged(keyValue["name"],
-            keyValue["address"], true);
+        address = message.connectivity_bt_paired().address();
+        name = message.connectivity_bt_paired().name();
+        bt_settings_listener_->btDevicePairStateChanged(name, address, true);
     } else {
         LogError("AdkIpc::btDevicePaired no registered listener found");
     }
 }
 
-void AdkIpc::btDeviceUnpaired(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btDeviceUnpaired(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btDeviceUnpaired namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
 
     if (bt_settings_listener_ != nullptr) {
         std::string address, name;
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btDeviceUnpaired %s : %s", key.c_str(), value.c_str());
-        }
-
-        bt_settings_listener_->btDevicePairStateChanged(keyValue["name"],
-            keyValue["address"], false);
+        address = message.connectivity_bt_unpaired().address();
+        name = message.connectivity_bt_unpaired().name();
+        bt_settings_listener_->btDevicePairStateChanged(name, address, false);
     } else {
         LogError("AdkIpc::btDeviceUnpaired no registered listener found");
     }
-}
+}  // namespace iotivity_iotsys
 
-void AdkIpc::btPairedListCleared(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btPairedListCleared(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btPairedListCleared namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
         std::string status;
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btPairedListCleared %s : %s", key.c_str(),
-                value.c_str());
-        }
-
-        bt_settings_listener_->btPairedListCleared(keyValue["status"]);
+        status = message.connectivity_bt_clearpairedliststatus().status();
+        bt_settings_listener_->btPairedListCleared(status);
     } else {
         LogError("AdkIpc::btPairedListCleared no registered listener found");
     }
 }
 
-void AdkIpc::btGetPairedDevicesResult(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btGetPairedDevicesResult(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btGetPairedDevicesResult namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
-        auto paired_list_recd = std::get<2>(message);
         std::map<std::string, std::string> paired_list;
-
-        for (auto it = paired_list_recd.begin(); it != paired_list_recd.end();
-             it++) {
-            paired_list[it->first] = it->second.as<std::string>();
-            LogInfo("AdkIpc::btGetPairedDevicesResult addr: %s name: %s",
-                it->first.c_str(), it->second.as<std::string>().c_str());
+        for (const auto& paired_device :
+            message.connectivity_bt_pairlist().bt_pair_list()) {
+            paired_list.insert(std::pair<std::string, std::string>(
+                paired_device.address(), paired_device.name()));
         }
         bt_settings_listener_->pairedDevices(std::move(paired_list));
     } else {
@@ -748,73 +639,56 @@ void AdkIpc::btGetPairedDevicesResult(AdkMessageSignalPayload message) {
     }
 }
 
-void AdkIpc::btDiscoverable(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btDiscoverable(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btDiscoverable namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btDiscoverable %s : %s", key.c_str(), value.c_str());
-        }
-
-        if (keyValue["status"] == "true") {
+        if (message.connectivity_bt_discoverable().status() == "true") {
             bt_settings_listener_->btDeviceDiscoverabilityStateChanged(true);
             LogInfo("AdkIpc::btDiscoverable true");
-        } else if (keyValue["status"] == "false") {
+        } else if (message.connectivity_bt_discoverable().status() == "false") {
             bt_settings_listener_->btDeviceDiscoverabilityStateChanged(false);
             LogInfo("AdkIpc::btDiscoverable false");
         } else {
             LogError("AdkIpc::btDiscoverable invalid state received: %s",
-                keyValue["status"].c_str());
+                message.connectivity_bt_discoverable().status().c_str());
         }
     } else {
         LogError("AdkIpc::btDiscoverable no registered listener found");
     }
 }
 
-void AdkIpc::btAdapterState(AdkMessageSignalPayload message) {
-    std::string namespaceRcd = std::get<0>(message);
-    std::string propertyRcd = std::get<1>(message);
+void AdkIpc::btAdapterState(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::btAdapterState namespace: %s property: %s",
         namespaceRcd.c_str(), propertyRcd.c_str());
     if (bt_settings_listener_ != nullptr) {
-        auto payload_map = std::get<2>(message);
-        std::map<std::string, std::string> keyValue;
-
-        for (const auto& keyitem : payload_map) {
-            std::string key = keyitem.first;
-            std::string value = payload_map.at(keyitem.first).as<std::string>();
-            keyValue[key] = value;
-            LogInfo("AdkIpc::btAdapterState %s : %s", key.c_str(), value.c_str());
-        }
-
-        if (keyValue["status"] == "enabled") {
+        if (message.connectivity_bt_state().status() == "enabled") {
             bt_settings_listener_->btAdapterState(true);
             LogInfo("AdkIpc::btAdapterState enabled");
-        } else if (keyValue["status"] == "disabled") {
+        } else if (message.connectivity_bt_state().status() == "disabled") {
             bt_settings_listener_->btAdapterState(false);
             LogInfo("AdkIpc::btAdapterState disabled");
         } else {
             LogError("AdkIpc::btAdapterState invalid state received: %s",
-                keyValue["status"].c_str());
+                message.connectivity_bt_state().status().c_str());
         }
     } else {
         LogError("AdkIpc::btAdapterState no registered listener found");
     }
 }
 
-void AdkIpc::voiceUIDbUpdated(AdkMessageSignalPayload message) {
-    std::string namespace_rcd = std::get<0>(message);
-    std::string property_rcd = std::get<1>(message);
+void AdkIpc::voiceUIDbUpdated(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::voiceUIDbUpdated namespace: %s property: %s",
-        namespace_rcd.c_str(), property_rcd.c_str());
+        namespaceRcd.c_str(), propertyRcd.c_str());
     if (voiceui_settings_listener_ != nullptr) {
         voiceui_settings_listener_->voiceUIDbUpdated();
     } else {
@@ -822,31 +696,18 @@ void AdkIpc::voiceUIDbUpdated(AdkMessageSignalPayload message) {
     }
 }
 
-void AdkIpc::authenticateAvs(AdkMessageSignalPayload message) {
-    std::string namespace_rcd = std::get<0>(message);
-    std::string property_rcd = std::get<1>(message);
+void AdkIpc::authenticateAvs(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespaceRcd = dbus_args.group;
+    std::string propertyRcd = dbus_args.name;
     LogInfo("AdkIpc::authenticateAvs namespace: %s property: %s",
-        namespace_rcd.c_str(), property_rcd.c_str());
+        namespaceRcd.c_str(), propertyRcd.c_str());
 
     if (voiceui_settings_listener_ != nullptr) {
         std::string url;
         std::string code;
-        auto payload_map = std::get<2>(message);
-
-        auto it = payload_map.find("url");
-        if (it != payload_map.end()) {
-            url = it->second.as<std::string>();
-        } else {
-            url = "";
-            LogError("AdkIpc::authenticateAvs url not found");
-        }
-
-        it = payload_map.find("code");
-        if (it != payload_map.end()) {
-            code = it->second.as<std::string>();
-        } else {
-            LogError("AdkIpc::authenticateAvs code not found");
-        }
+        url = message.voiceui_authenticate_avs().url();
+        code = message.voiceui_authenticate_avs().code();
         voiceui_settings_listener_->authenticateAvs(url, code);
 
     } else {
@@ -854,62 +715,23 @@ void AdkIpc::authenticateAvs(AdkMessageSignalPayload message) {
     }
 }
 
-void AdkIpc::avsOnBoardingError(AdkMessageSignalPayload message) {
-    std::string namespace_rcd = std::get<0>(message);
-    std::string property_rcd = std::get<1>(message);
+void AdkIpc::avsOnBoardingError(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespace_rcd = dbus_args.group;
+    std::string property_rcd = dbus_args.name;
     LogInfo("AdkIpc::avsOnBoardingError namespace: %s property: %s",
         namespace_rcd.c_str(), property_rcd.c_str());
 
     if (voiceui_settings_listener_ != nullptr) {
         std::string client, error;
         int reattempt = 0;  // time in seconds
-        auto payload_map = std::get<2>(message);
-
-        auto it = payload_map.find("client");
-        if (it != payload_map.end()) {
-            client = it->second.as<std::string>();
-        } else {
-            LogError("AdkIpc::avsOnBoardingError client not found");
-        }
-        it = payload_map.find("error");
-        if (it != payload_map.end()) {
-            error = it->second.as<std::string>();
-        } else {
-            LogError("AdkIpc::avsOnBoardingError error not found");
-        }
-
-        it = payload_map.find("reattempt");
-        if (it != payload_map.end()) {
-            reattempt = it->second.as<std::int32_t>();
-        } else {
-            LogError("AdkIpc::avsOnBoardingError error not found");
-        }
+        client = message.voiceui_avs_onboarding_error().client();
+        error = message.voiceui_avs_onboarding_error().error();
+        reattempt = message.voiceui_avs_onboarding_error().reattempt();
         voiceui_settings_listener_->avsOnBoardingError(client, error, reattempt);
 
     } else {
         LogError("AdkIpc::avsOnBoardingError no registered listener found");
-    }
-}
-
-void AdkIpc::avsOnboardingSuccess(AdkMessageSignalPayload message) {
-    std::string namespace_rcd = std::get<0>(message);
-    std::string property_rcd = std::get<1>(message);
-    LogInfo("AdkIpc::avsOnboardingSuccess namespace: %s property: %s",
-        namespace_rcd.c_str(), property_rcd.c_str());
-
-    if (voiceui_settings_listener_ != nullptr) {
-        bool status;
-
-        auto payload_map = std::get<2>(message);
-        auto it = payload_map.find("onboarding_success");
-        if (it != payload_map.end()) {
-            status = it->second.as<bool>();
-        } else {
-            LogError("AdkIpc::avsOnboardingSuccess status not found");
-        }
-        voiceui_settings_listener_->avsOnboardingSuccess(status);
-    } else {
-        LogError("AdkIpc::avsOnboardingSuccess no registered listener found");
     }
 }
 

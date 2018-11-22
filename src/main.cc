@@ -75,7 +75,7 @@ static bool startIoTSys() {
         return false;
     }
 
-    if (!adk::iotivity_iotsys::AdkIpc::getInstance()->LaunchConnection()) {
+    if (!adk::iotivity_iotsys::AdkIpc::getInstance()->Start()) {
         LogError("startIoTSys: Failed to start IPC");
         return false;
     }

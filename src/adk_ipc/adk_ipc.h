@@ -32,8 +32,7 @@
 
 #include <memory>
 
-#include <adk/ipc/serviceemitter.h>
-#include <adk/ipc/servicelistener.h>
+#include <adk/message-service/adk-message-service.h>
 
 #include "iot/server/bluetooth_settings_listener.h"
 #include "iot/server/controller.h"
@@ -44,14 +43,14 @@
 namespace adk {
 namespace iotivity_iotsys {
 
-class AdkIpc : public adk::ipc::Listener, public adk::ipc::Emitter {
+class AdkIpc {
  public:
     AdkIpc(const AdkIpc&) = delete;
     AdkIpc& operator=(const AdkIpc&) = delete;
 
     static AdkIpc* getInstance();
 
-    bool LaunchConnection() override;
+    bool Start();
 
     void registerSystemSettingsListener(SystemSettingsListener* listener);
     void registerNetworkSettingsListener(NetworkSettingsListener* listener);
@@ -69,9 +68,9 @@ class AdkIpc : public adk::ipc::Listener, public adk::ipc::Emitter {
     bool setModularClientAlertFile(const std::string& path);
 
     bool setModularClientLanguage(const std::string& lang);
-    bool setSelectedASRProvider(const std::string& asrProvider);
-    bool setSelectedTTSProvider(const std::string& ttsProvider);
-    bool setSelectedNLUProvider(const std::string& nluProvider);
+    bool setSelectedASRProvider(const std::string& asr_provider);
+    bool setSelectedTTSProvider(const std::string& tts_provider);
+    bool setSelectedNLUProvider(const std::string& nlu_provider);
 
     bool enableVoiceUIClient(const std::string& client, bool enable);
     bool startOnboarding(const std::string& client);
@@ -94,36 +93,34 @@ class AdkIpc : public adk::ipc::Listener, public adk::ipc::Emitter {
     AdkIpc();
 
     // ipc signal listeners, each property has a listener
-    void wifiConnected(AdkMessageSignalPayload message);
-    void wifiDisconnected(AdkMessageSignalPayload message);
+    void wifiConnected(adk::msg::AdkMessage message);
+    void wifiDisconnected(adk::msg::AdkMessage message);
 
-    void btAdapterEnabled(AdkMessageSignalPayload message);
-    void btAdapterDisabled(AdkMessageSignalPayload message);
-    void btDeviceConnected(AdkMessageSignalPayload message);
-    void btDeviceDisconnected(AdkMessageSignalPayload message);
-    void btScanResult(AdkMessageSignalPayload message);
-    void btScanStopped(AdkMessageSignalPayload message);
-    void btErrorResponse(AdkMessageSignalPayload message);
-    void btDevicePaired(AdkMessageSignalPayload message);
-    void btDeviceUnpaired(AdkMessageSignalPayload message);
-    void btPairedListCleared(AdkMessageSignalPayload message);
-    void btGetPairedDevicesResult(AdkMessageSignalPayload message);
-    void btDiscoverable(AdkMessageSignalPayload message);
-    void btAdapterState(AdkMessageSignalPayload message);
+    void btAdapterEnabled(adk::msg::AdkMessage message);
+    void btAdapterDisabled(adk::msg::AdkMessage message);
+    void btDeviceConnected(adk::msg::AdkMessage message);
+    void btDeviceDisconnected(adk::msg::AdkMessage message);
+    void btScanResult(adk::msg::AdkMessage message);
+    void btScanStopped(adk::msg::AdkMessage message);
+    void btErrorResponse(adk::msg::AdkMessage message);
+    void btDevicePaired(adk::msg::AdkMessage message);
+    void btDeviceUnpaired(adk::msg::AdkMessage message);
+    void btPairedListCleared(adk::msg::AdkMessage message);
+    void btGetPairedDevicesResult(adk::msg::AdkMessage message);
+    void btDiscoverable(adk::msg::AdkMessage message);
+    void btAdapterState(adk::msg::AdkMessage message);
 
-    void voiceUIDbUpdated(AdkMessageSignalPayload message);
-    void avsOnBoardingError(AdkMessageSignalPayload message);
-    void authenticateAvs(AdkMessageSignalPayload message);
-    void avsOnboardingSuccess(AdkMessageSignalPayload message);
-
-    bool StartSignalListeners() override;
-    bool StartServerService() override;
+    void voiceUIDbUpdated(adk::msg::AdkMessage message);
+    void avsOnBoardingError(adk::msg::AdkMessage message);
+    void authenticateAvs(adk::msg::AdkMessage message);
 
     // listeners
-    BluetoothSettingsListener* bt_settings_listener_{nullptr};
-    NetworkSettingsListener* network_settings_listener_{nullptr};
-    VoiceUISettingsListener* voiceui_settings_listener_{nullptr};
-    SystemSettingsListener* system_settings_listener_{nullptr};
+    BluetoothSettingsListener* bt_settings_listener_;
+    NetworkSettingsListener* network_settings_listener_;
+    VoiceUISettingsListener* voiceui_settings_listener_;
+    SystemSettingsListener* system_settings_listener_;
+
+    adk::msg::AdkMessageService message_service_;
 };
 }  // namespace iotivity_iotsys
 }  // namespace adk
