@@ -45,6 +45,7 @@ class ZigbeeSettingsHandler : public ZigbeeSettingsListener {
     explicit ZigbeeSettingsHandler(Controller* controller);
     ~ZigbeeSettingsHandler() override = default;
 
+    bool getZigbeeSettings();
     OCEntityHandlerResult enable(EnableZbAdapterInServerAttr attr);
     OCEntityHandlerResult formNetwork();
     OCEntityHandlerResult joinNetwork();

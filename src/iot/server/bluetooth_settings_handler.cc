@@ -42,6 +42,20 @@ BluetoothSettingsHandler::BluetoothSettingsHandler(Controller* controller)
     adk_ipc_->registerBluetoothSettingsListener(this);
 }
 
+bool BluetoothSettingsHandler::getBTSettings() {
+    ADK_LOG_INFO("BluetoothSettingsHandler::getBTSettings");
+
+    if (!adk_ipc_->getBtAdapterState()) {
+        return false;
+    }
+
+    if (!adk_ipc_->getPairedBtDevices()) {
+        return false;
+    }
+
+    return true;
+}
+
 OCEntityHandlerResult BluetoothSettingsHandler::enable(EnableBtAdapterInServerAttr attr) {
     ADK_LOG_INFO("BluetoothSettingsHandler::enable");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();

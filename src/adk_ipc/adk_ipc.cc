@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -170,7 +170,7 @@ void AdkIpc::registerVoiceUISettingsListener(
 }
 
 void AdkIpc::registerZigbeeSettingsListener(
-    ZigbeeSettingsListener * listener) {
+    ZigbeeSettingsListener* listener) {
     zigbee_settings_listener_ = listener;
 }
 
@@ -501,6 +501,39 @@ bool AdkIpc::startZbJoining(int timeout_secs) {
     allow_joining_message->set_duration(timeout_secs);
     if (!message_service_.Send(message)) {
         ADK_LOG_ERROR("AdkIpc::startZbJoining Failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::getZbAdapterStatus() {
+    ADK_LOG_INFO("AdkIpc::getZbAdapterStatus");
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_zigbee_get_adapter_state();
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::getZbAdapterStatus Failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::getZbCoordinatorStatus() {
+    ADK_LOG_INFO("AdkIpc::getZbCoordinatorStatus");
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_zigbee_get_coordinator_status();
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::getZbCoordinatorStatus Failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::getZbDeviceList() {
+    ADK_LOG_INFO("AdkIpc::getZbDeviceList");
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_zigbee_request_device_list();
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::getZbDeviceList Failed to send ipc signal");
         return false;
     }
     return true;
@@ -848,7 +881,7 @@ void AdkIpc::zbCoordinatorState(adk::msg::AdkMessage message) {
         ADK_LOG_ERROR("AdkIpc::zbCoordinatorState no registered listener found");
         return;
     }
-    if (message.connectivity_zigbee_coordinator_status().status() == "success") {
+    if (message.connectivity_zigbee_coordinator_status().status() == "true") {
         zigbee_settings_listener_->zbCoordinatorState(true);
     } else {
         zigbee_settings_listener_->zbCoordinatorState(false);

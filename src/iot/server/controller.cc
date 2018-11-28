@@ -223,12 +223,10 @@ OCStackResult Controller::setDeviceInfo() {
 
 CrudReturnType Controller::bluetoothGet(const QueryParamsMap& /*qp*/) {
     ADK_LOG_INFO("Controller::bluetoothGet");
-    // TODO(Shravya): Need to send unknown for first request
-    // and actuals for subsequent ones.
-    BluetoothServerAttr attr;
-    attr.setAdapterState(BluetoothServerAttr::AdapterState::kUnknown);
-    attr.setDiscoverable(BluetoothServerAttr::Discoverable::kUnknown);
-    return makeCrudReturn(OC_EH_OK, attr.pack());
+    if (!bluetooth_settings_handler_->getBTSettings()) {
+        return makeCrudReturn(OC_EH_ERROR);
+    }
+    return makeCrudReturn(OC_EH_OK);
 }
 
 CrudReturnType Controller::cancelBtDiscoveryModePost(
@@ -379,10 +377,10 @@ CrudReturnType Controller::startAVSOnboardingPost(
 CrudReturnType Controller::zigbeeGet(
     const QueryParamsMap& /*qp*/) {
     ADK_LOG_INFO("Controller::zigbeeGet");
-    ZigbeeServerAttr attr;
-    attr.setAdapterState(ZigbeeServerAttr::AdapterState::kUnknown);
-    attr.setCoordinatorState(ZigbeeServerAttr::CoordinatorState::kUnknown);
-    return makeCrudReturn(OC_EH_OK, attr.pack());
+    if (!zigbee_settings_handler_->getZigbeeSettings()) {
+        return makeCrudReturn(OC_EH_ERROR);
+    }
+    return makeCrudReturn(OC_EH_OK);
 }
 
 CrudReturnType Controller::enableZbAdapterPost(

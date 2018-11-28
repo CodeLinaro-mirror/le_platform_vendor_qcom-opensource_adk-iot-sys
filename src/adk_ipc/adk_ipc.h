@@ -97,6 +97,9 @@ class AdkIpc {
     bool joinZbNetwork();
     bool setZbFriendlyName(int64_t device_identifier, const std::string& friendly_name);
     bool startZbJoining(int timeout_secs);
+    bool getZbAdapterStatus();
+    bool getZbCoordinatorStatus();
+    bool getZbDeviceList();
 
  private:
     AdkIpc();

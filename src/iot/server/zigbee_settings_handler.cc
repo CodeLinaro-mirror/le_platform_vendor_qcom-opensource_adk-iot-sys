@@ -42,6 +42,23 @@ ZigbeeSettingsHandler::ZigbeeSettingsHandler(Controller* controller)
     adk_ipc_->registerZigbeeSettingsListener(this);
 }
 
+bool ZigbeeSettingsHandler::getZigbeeSettings() {
+    ADK_LOG_INFO("ZigbeeSettingsHandler::getZigbeeSettings");
+    if (!adk_ipc_->getZbAdapterStatus()) {
+        return false;
+    }
+
+    if (!adk_ipc_->getZbCoordinatorStatus()) {
+        return false;
+    }
+
+    if (!adk_ipc_->getZbDeviceList()) {
+        return false;
+    }
+
+    return true;
+}
+
 OCEntityHandlerResult ZigbeeSettingsHandler::enable(EnableZbAdapterInServerAttr attr) {
     ADK_LOG_INFO("ZigbeeSettingsHandler::enable");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
