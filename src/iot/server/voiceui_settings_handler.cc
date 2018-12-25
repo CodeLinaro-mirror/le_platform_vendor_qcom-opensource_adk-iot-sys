@@ -87,11 +87,9 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     attr.setVoiceUIClients(voice_ui_clients);
 
     bool enable_avs;
-    if (!config_->Read(&enable_avs, "voiceui.avs.enabled")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings EnableAVS- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&enable_avs, "voiceui.avs.enabled")) {
+        attr.setEnableAVS(enable_avs);
     }
-    attr.setEnableAVS(enable_avs);
 
     // TODO(Shravya): Uncomment this when the clients are available
     /*
@@ -118,11 +116,21 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     */
 
     std::string default_voice_ui_client;
-    if (!config_->Read(&default_voice_ui_client, "voiceui.ffv.default.client")) {
-        return std::make_tuple(OC_EH_ERROR, rep);
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings DefaultVoiceUIClient- Error Reading Database");
+    if (config_->Read(&default_voice_ui_client, "voiceui.ffv.default.client")) {
+        attr.setDefaultVoiceUIClient(default_voice_ui_client);
     }
-    attr.setDefaultVoiceUIClient(default_voice_ui_client);
+
+    // TODO(Shravya): Enable this when config supports reading an enum and remove the lists hard coding
+    /*
+    std::string avs_locales;
+    if (!config_->Read(&avs_locales, "voiceui.avs.locale.list")) {
+        ADK_LOG_ERROR("VoiceUISettingsHandler::getVoiceUISettings AVSLocaleList - Error Reading Database");
+        return std::make_tuple(OC_EH_ERROR, rep);
+    }
+    avs_locale_list = split(avs_locales, ',');
+    */
+    std::vector<std::string> avs_locale_list{"en-US", "en-GB", "de-DE", "en-IN", "en-CA", "ja-JP", "en-AU", "fr-FR"};
+    attr.setAVSLocaleList(avs_locale_list);
 
     // TODO(Shravya): Enable this when config supports reading an enum and remove the lists hard coding
     /*
@@ -137,25 +145,19 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     attr.setAVSLocaleList(avs_locale_list);
 
     std::string avs_locale;
-    if (!config_->Read(&avs_locale, "voiceui.avs.locale")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings AVSLocale- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&avs_locale, "voiceui.avs.locale")) {
+        attr.setAVSLocale(avs_locale);
     }
-    attr.setAVSLocale(avs_locale);
 
     std::string avs_credential_file;
-    if (!config_->Read(&avs_credential_file, "voiceui.avs.credentialfile")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings AVSCredentialFile- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&avs_credential_file, "voiceui.avs.credentialfile")) {
+        attr.setAVSCredentialFile(avs_credential_file);
     }
-    attr.setAVSCredentialFile(avs_credential_file);
 
     bool avs_onboarded;
-    if (!config_->Read(&avs_onboarded, "voiceui.avs.onboarded")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings AVSOnboarded- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&avs_onboarded, "voiceui.avs.onboarded")) {
+        attr.setAVSOnboarded(avs_onboarded);
     }
-    attr.setAVSOnboarded(avs_onboarded);
 
     // TODO(Shravya): Enable this when relevant modular fields are available
     /*
@@ -214,26 +216,19 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     attr.setTTSProviders(tts_providers);
 
     std::string selected_asr_provider;
-    if (!config_->Read(&selected_asr_provider, "voiceui.modular.asrprovider.selected")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings ASRProvider - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&selected_asr_provider, "voiceui.modular.asrprovider.selected")) {
+        attr.setSelectedASRProvider(selected_asr_provider);
     }
-    attr.setSelectedASRProvider(selected_asr_provider);
 
     std::string selected_nlu_provider;
-    if (!config_->Read(&selected_nlu_provider, "voiceui.modular.nluprovider.selected")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings SelectedNLUProvider - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&selected_nlu_provider, "voiceui.modular.nluprovider.selected")) {
+        attr.setSelectedNLUProvider(selected_nlu_provider);
     }
-    attr.setSelectedNLUProvider(selected_nlu_provider);
 
     std::string selected_tts_provider;
-    if (!config_->Read(&selected_tts_provider, "voiceui.modular.ttsprovider.selected")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings SelectedTTSProvider - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&selected_tts_provider, "voiceui.modular.ttsprovider.selected")) {
+        attr.setSelectedTTSProvider(selected_tts_provider);
     }
-    attr.setSelectedTTSProvider(selected_tts_provider);
-
     return std::make_tuple(OC_EH_OK, attr.pack());
 }
 

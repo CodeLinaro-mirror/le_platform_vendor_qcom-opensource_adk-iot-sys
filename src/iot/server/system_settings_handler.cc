@@ -63,27 +63,23 @@ SystemSettingsHandler::getSystemSettings() {
     SystemServerAttr attr;
     OCRepresentation rep;
     std::string device_friendly_name;
-    if (!config_->Read(&device_friendly_name, "device.friendly_name")) {
-        ADK_LOG_ERROR("SystemSettingsHandler::getSystemSettings device_friendly_name- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&device_friendly_name, "device.friendly_name")) {
+        attr.setDeviceFriendlyName(device_friendly_name);
     }
 
     std::string firmware_version;
-    if (!config_->Read(&firmware_version, "device.firmware_version")) {
-        ADK_LOG_ERROR("SystemSettingsHandler::getSystemSettings firmware_version - Error reading database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&firmware_version, "device.firmware_version")) {
+        attr.setFirmwareVersion(firmware_version);
     }
 
     std::string manufacturer;
-    if (!config_->Read(&manufacturer, "device.manufacturer_name")) {
-        ADK_LOG_ERROR("SystemSettingsHandler::getSystemSettings manufacturer_name - Error reading database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&manufacturer, "device.manufacturer_name")) {
+        attr.setManufacturer(manufacturer);
     }
 
     std::string model_name;
-    if (!config_->Read(&model_name, "device.model_name")) {
-        ADK_LOG_ERROR("SystemSettingsHandler::getSystemSettings model_name - Error reading database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    if (config_->Read(&model_name, "device.model")) {
+        attr.setModel(model_name);
     }
 
     BatteryStatusServerAttr bat_attr;
@@ -91,10 +87,6 @@ SystemSettingsHandler::getSystemSettings() {
     bat_attr.setChargeLevel(kSystemSettingsDummyNumber);        // percentage
     bat_attr.setTimeTillDischarge(kSystemSettingsDummyNumber);  // seconds
     attr.setBatteryStatus(bat_attr);
-    attr.setDeviceFriendlyName(device_friendly_name);
-    attr.setFirmwareVersion(firmware_version);
-    attr.setManufacturer(manufacturer);
-    attr.setModel(model_name);
 
     return std::make_tuple(OC_EH_OK, attr.pack());
 }
@@ -103,7 +95,7 @@ OCEntityHandlerResult SystemSettingsHandler::postSystemSettings(SystemServerAttr
     ADK_LOG_INFO("SystemSettingsHandler::postSystemSettings");
 
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
-    if (unpacked.find(std::string(kDeviceFriendlyName)) != unpacked.end()) {
+    if (unpacked.find(std::string(kDeviceFriendlyName)) == unpacked.end()) {
         ADK_LOG_ERROR("SystemSettingsHandler::postSystemSettings DeviceFriendlyName attribute not found");
         return OC_EH_BAD_REQ;
     }
@@ -116,13 +108,14 @@ OCEntityHandlerResult SystemSettingsHandler::postSystemSettings(SystemServerAttr
         ADK_LOG_ERROR(
             "SystemSettingsHandler::postSystemSettings device_friendly_name- "
             "Error Writing Database");
-        return OC_EH_ERROR;
     }
     if (!adk_ipc_->deviceFriendlyNameChanged(device_friendly_name)) {
         ADK_LOG_ERROR("SystemSettingsHandler::PostSystemSettings Failed to send deviceFriendlyNameChanged signal");
         return OC_EH_ERROR;
     }
-    controller_->notifySystemSettings(attr.pack());
+    SystemServerAttr notification_attr;
+    notification_attr.setDeviceFriendlyName(device_friendly_name);
+    controller_->notifySystemSettings(notification_attr.pack());
     return OC_EH_OK;
 }
 
