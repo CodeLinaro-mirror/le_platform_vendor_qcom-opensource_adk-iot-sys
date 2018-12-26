@@ -141,7 +141,6 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     }
     avs_locale_list = split(avs_locales, ',');
     */
-    std::vector<std::string> avs_locale_list{"en-US", "en-GB", "de-DE", "en-IN", "en-CA", "ja-JP", "en-AU", "fr-FR"};
     attr.setAVSLocaleList(avs_locale_list);
 
     std::string avs_locale;
