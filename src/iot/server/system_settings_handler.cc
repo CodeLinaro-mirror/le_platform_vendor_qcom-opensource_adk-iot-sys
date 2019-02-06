@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -116,6 +116,7 @@ OCEntityHandlerResult SystemSettingsHandler::postSystemSettings(SystemServerAttr
     SystemServerAttr notification_attr;
     notification_attr.setDeviceFriendlyName(device_friendly_name);
     controller_->notifySystemSettings(notification_attr.pack());
+    controller_->setDeviceName(device_friendly_name);
     return OC_EH_OK;
 }
 

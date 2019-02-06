@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -49,8 +49,8 @@ using CrudReturnType = std::tuple<OCEntityHandlerResult, OCRepresentation>;
 
 class Controller {
  public:
-    Controller(std::string dev_type, std::string dev_name)
-        : device_type_{std::move(dev_type)}, device_name_{std::move(dev_name)} {}
+    explicit Controller(std::string dev_type)
+        : device_type_{std::move(dev_type)} {}
 
     ~Controller();
 
@@ -62,6 +62,8 @@ class Controller {
     void notifySystemSettings(const OC::OCRepresentation& rep);
     void notifyVoiceUISettings(const OC::OCRepresentation& rep);
     void notifyZigbeeSettings(const OC::OCRepresentation& rep);
+
+    void setDeviceName(std::string device_name) { device_name_ = device_name; }
 
  private:
     OCStackResult setDeviceInfo();
@@ -141,7 +143,7 @@ class Controller {
 
     std::unique_ptr<ResourceServer> resource_server_;
     const std::string device_type_;
-    const std::string device_name_;
+    std::string device_name_;
 };
 }  // namespace iotivity_iotsys
 }  // namespace adk

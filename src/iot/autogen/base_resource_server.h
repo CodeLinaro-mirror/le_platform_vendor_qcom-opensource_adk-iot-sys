@@ -60,13 +60,7 @@ class BaseResourceServer {
     BaseResourceServer(BaseResourceServer&&) = delete;
     BaseResourceServer& operator=(BaseResourceServer const&) = delete;
     BaseResourceServer& operator=(BaseResourceServer&&) = delete;
-    // Unregister in destructor makes sense only for dynamic resources
-    // In our case, we just need to call stack stop
-    // Unregistering resources in our case, has a side effect. Application doesn't
-    // exit cleanly for the following reason
-    // Stack on unregister call, does issue a GET(don't know why) request.
-    // Since, the app is closing down, we won't be in a position to handle this
-    ~BaseResourceServer() = default;
+    ~BaseResourceServer();
 
     bool registerResource(std::string res_uri,
         const std::string& res_type, const std::string& res_iface,

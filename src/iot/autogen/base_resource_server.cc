@@ -41,6 +41,15 @@ using OC::ObserveAction;
 using OC::OCResourceResponse;
 using OC::RequestHandlerFlag;
 
+BaseResourceServer::~BaseResourceServer() {
+    get_cb_ = nullptr;
+    post_cb_ = nullptr;
+    OCStackResult result = OC::OCPlatform::unregisterResource(resource_handle_);
+    if (OC_STACK_OK != result) {
+        ADK_LOG_ERROR("~BaseResourceServer: Unregister failed %d", result);
+    }
+}
+
 bool BaseResourceServer::registerResource(std::string res_uri,
     const std::string& res_type, const std::string& res_iface,
     const std::vector<std::string> extra_ifaces,
@@ -107,16 +116,15 @@ OCStackResult BaseResourceServer::notify(OCRepresentation rep) {
 /*Pass on the requests to the application using the Handlers*/
 OCEntityHandlerResult BaseResourceServer::requestHandler(
     const std::shared_ptr<OCResourceRequest>& request) {
-    ADK_LOG_DEBUG("BaseResourceServer::requestHandle %s",
-        request->getResourceUri().c_str());
-
-    OCEntityHandlerResult result;
+    OCEntityHandlerResult result = OC_EH_ERROR;
     auto request_type = request->getRequestType();
     auto response = std::make_shared<OC::OCResourceResponse>();
     response->setRequestHandle(request->getRequestHandle());
     response->setResourceHandle(request->getResourceHandle());
 
     if (request_type == "GET") {
+        ADK_LOG_DEBUG("BaseResourceServer::requestHandle GET %s",
+            request->getResourceUri().c_str());
         OCRepresentation rep;
         result = OC_EH_METHOD_NOT_ALLOWED;
 
@@ -133,6 +141,8 @@ OCEntityHandlerResult BaseResourceServer::requestHandler(
         }
     } else if (request_type == "POST") {
         /*POST can create new resource or just act like PUT*/
+        ADK_LOG_DEBUG("BaseResourceServer::requestHandle POST %s",
+            request->getResourceUri().c_str());
         OCRepresentation req_rep = request->getResourceRepresentation();
         OCRepresentation rep;
         result = OC_EH_METHOD_NOT_ALLOWED;

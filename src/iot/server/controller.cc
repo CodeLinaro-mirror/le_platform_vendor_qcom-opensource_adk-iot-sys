@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -35,6 +35,8 @@
 #include "iot/utils/stack.h"
 #include "utils/memory.h"
 
+static constexpr const char kDefaultMemberName[] = "QCS405";
+static constexpr const char kConfigDeviceSettingsDbFilePath[] = "/data/adk.device.db";
 namespace adk {
 namespace iotivity_iotsys {
 
@@ -47,10 +49,20 @@ Controller::~Controller() {
 }
 
 OCStackResult Controller::init() {
-    // TODO(ravee) - Remove the hard-coding
+    std::unique_ptr<adk::config::Config> config =
+        adk::config::Config::Create(kConfigDeviceSettingsDbFilePath);
 
-    std::string platform_id = "00000000-0000-0000-0000-000000000000";
+    device_name_ = kDefaultMemberName;
     std::string manufacturer_name = "QTI";
+    std::string firmware_version = "v1.0";
+    if (config) {
+        config->Read(&device_name_, "device.friendly_name");
+        config->Read(&manufacturer_name, "device.manufacturer_name");
+        config->Read(&firmware_version, "device.firmware_version");
+    }
+
+    // TODO(ravee) - Remove the hard-coding
+    std::string platform_id = "00000000-0000-0000-0000-000000000000";
 
     OCPlatformInfo platform_info{const_cast<char*>(platform_id.c_str()),
         const_cast<char*>(manufacturer_name.c_str()),
@@ -60,7 +72,7 @@ OCStackResult Controller::init() {
         const_cast<char*>(""),
         const_cast<char*>(""),
         const_cast<char*>(""),
-        const_cast<char*>(""),
+        const_cast<char*>(firmware_version.c_str()),
         const_cast<char*>(""),
         const_cast<char*>("")};
     OCStackResult result = OC::OCPlatform::registerPlatformInfo(platform_info);
