@@ -913,12 +913,14 @@ void AdkIpc::zbJoinedDevices(adk::msg::AdkMessage message) {
         ADK_LOG_ERROR("AdkIpc::zbJoinedDevices no registered listener found");
         return;
     }
-    std::map<int64_t, std::string> joined_devices;
+    std::vector<ZigbeeDevice> joined_devices;
     for (const auto& joined_device :
         message.connectivity_zigbee_device_list().device_list()) {
-        joined_devices.emplace(joined_device.device_identifier(), joined_device.name());
+        joined_devices.emplace_back(ZigbeeDevice{joined_device.name(),
+            static_cast<int>(joined_device.device_identifier()),
+            joined_device.device_type()});
     }
-    zigbee_settings_listener_->zbJoinedDevices(std::move(joined_devices));
+    zigbee_settings_listener_->zbJoinedDevices(joined_devices);
 }
 
 void AdkIpc::zbNetworkFormed(adk::msg::AdkMessage message) {

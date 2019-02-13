@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -56,7 +56,7 @@ class ZigbeeSettingsHandler : public ZigbeeSettingsListener {
     void zbAdapterState(bool enabled) override;
     void zbCoordinatorState(bool coordinator_state) override;
     void zbJoiningState(bool joining_state) override;
-    void zbJoinedDevices(std::map<int64_t, std::string> joined_devices) override;
+    void zbJoinedDevices(std::vector<ZigbeeDevice> joined_devices) override;
     void zbNetworkFormed(bool status) override;
     void zbNetworkJoined(bool status) override;
     void zbError(const std::string& status) override;

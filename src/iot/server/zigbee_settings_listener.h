@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -32,6 +32,12 @@
 
 #include "iot/autogen/resource_attributes_server.h"
 
+struct ZigbeeDevice {
+    std::string friendly_name;
+    int device_identifier;
+    std::string device_type;
+};
+
 namespace adk {
 namespace iotivity_iotsys {
 
@@ -41,7 +47,7 @@ class ZigbeeSettingsListener {
     virtual void zbAdapterState(bool enabled) = 0;
     virtual void zbCoordinatorState(bool coordinator_state) = 0;
     virtual void zbJoiningState(bool joining_state) = 0;
-    virtual void zbJoinedDevices(std::map<int64_t, std::string>) = 0;
+    virtual void zbJoinedDevices(std::vector<ZigbeeDevice>) = 0;
     virtual void zbNetworkFormed(bool status) = 0;
     virtual void zbNetworkJoined(bool status) = 0;
     virtual void zbError(const std::string& status) = 0;

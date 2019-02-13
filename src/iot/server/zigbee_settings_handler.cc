@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -160,15 +160,16 @@ void ZigbeeSettingsHandler::zbJoiningState(bool joining_state) {
     controller_->notifyZigbeeSettings(attr.pack());
 }
 
-void ZigbeeSettingsHandler::zbJoinedDevices(std::map<int64_t, std::string> joined_devices) {
+void ZigbeeSettingsHandler::zbJoinedDevices(std::vector<ZigbeeDevice> joined_devices) {
     ADK_LOG_INFO("ZigbeeSettingsHandler::zbJoinedDevices");
     ZigbeeServerAttr attr;
     std::vector<ZbDeviceServerAttr> joined_zb_devices;
 
     for (auto& it : joined_devices) {
         ZbDeviceServerAttr attr2;
-        attr2.setDeviceIdentifier(it.first);
-        attr2.setFriendlyName(it.second);
+        attr2.setDeviceIdentifier(it.device_identifier);
+        attr2.setFriendlyName(it.friendly_name);
+        attr2.setDeviceType(it.device_type);
         joined_zb_devices.emplace_back(attr2);
     }
 
