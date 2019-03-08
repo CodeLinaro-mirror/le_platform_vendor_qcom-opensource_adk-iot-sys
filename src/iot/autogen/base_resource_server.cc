@@ -68,7 +68,13 @@ bool BaseResourceServer::registerResource(std::string res_uri,
                 observeHandler(request);
             }
             if ((flag & RequestHandlerFlag::RequestFlag) == RequestHandlerFlag::RequestFlag) {
-                return requestHandler(request);
+                try {
+                    // TODO(Ravee) - Not sure why the request handler generate
+                    // an exception. This is tracked as a CR 2402887
+                    return requestHandler(request);
+                } catch (OC::OCException& e) {
+                    return OC_EH_ERROR;
+                }
             }
             ADK_LOG_ERROR("entityHandler: Unsupported request flag %d", flag);
             return OC_EH_ERROR;
