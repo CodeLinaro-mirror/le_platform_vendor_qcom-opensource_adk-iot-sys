@@ -26,12 +26,16 @@
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
 #include "iot/autogen/base_resource_server.h"
 
 #include <OCApi.h>
 #include <OCPlatform.h>
 
 #include "adk/log.h"
+#include "adk/wakelock.h"
+
+static const char kIotsysServerWakelock[] = "/iotsys/server/wakelock";
 
 namespace adk {
 namespace iotivity_iotsys {
@@ -95,7 +99,9 @@ bool BaseResourceServer::registerResource(std::string res_uri,
 }
 
 OCStackResult BaseResourceServer::notify(OCRepresentation rep) {
+    system_wake_lock_toggle(true, kIotsysServerWakelock, 0);
     if (interested_observers_.empty()) {
+        system_wake_lock_toggle(false, kIotsysServerWakelock, 0);
         return OC_STACK_ERROR;
     }
     std::shared_ptr<OCResourceResponse> notifResponse =
@@ -116,12 +122,14 @@ OCStackResult BaseResourceServer::notify(OCRepresentation rep) {
     } catch (OC::OCException& e) {
         // Nothing to be done
     }
+    system_wake_lock_toggle(false, kIotsysServerWakelock, 0);
     return result;
 }
 
 /*Pass on the requests to the application using the Handlers*/
 OCEntityHandlerResult BaseResourceServer::requestHandler(
     const std::shared_ptr<OCResourceRequest>& request) {
+    system_wake_lock_toggle(true, kIotsysServerWakelock, 0);
     OCEntityHandlerResult result = OC_EH_ERROR;
     auto request_type = request->getRequestType();
     auto response = std::make_shared<OC::OCResourceResponse>();
@@ -170,13 +178,14 @@ OCEntityHandlerResult BaseResourceServer::requestHandler(
     // to deregister the observer, during which the REST Method is NO_METHOD(empty)
     // so else case with log print is misleading, as if we are unable to
     // handle a request
-
+    system_wake_lock_toggle(false, kIotsysServerWakelock, 0);
     return result;
 }
 
 OCEntityHandlerResult BaseResourceServer::observeHandler(
     const std::shared_ptr<OCResourceRequest>& request) {
     ObservationInfo observation_info = request->getObservationInfo();
+    system_wake_lock_toggle(true, kIotsysServerWakelock, 0);
     if (ObserveAction::ObserveRegister == observation_info.action) {
         // When clients go away without notifying the server, we will have the
         // ObserverID for those clients too. This would be cleared by the
@@ -196,7 +205,7 @@ OCEntityHandlerResult BaseResourceServer::observeHandler(
                                         observation_info.obsId),
             interested_observers_.end());
     }
-
+    system_wake_lock_toggle(false, kIotsysServerWakelock, 0);
     return OC_EH_OK;
 }
 
