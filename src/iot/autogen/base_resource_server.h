@@ -26,11 +26,13 @@
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
 #ifndef SRC_IOT_AUTOGEN_BASE_RESOURCE_SERVER_H_
 #define SRC_IOT_AUTOGEN_BASE_RESOURCE_SERVER_H_
 
 #include <OCApi.h>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -75,6 +77,7 @@ class BaseResourceServer {
     OCResourceHandle resource_handle_;
     ObservationIds interested_observers_;
 
+    std::mutex base_resource_server_mutex_;
     GetCb get_cb_;
     PostCb post_cb_;
 };

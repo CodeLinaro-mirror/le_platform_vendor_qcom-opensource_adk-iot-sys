@@ -117,6 +117,7 @@ OCStackResult BaseResourceServer::notify(OCRepresentation rep) {
     // is always a mismatch.
     OCStackResult result = OC_STACK_ERROR;
     try {
+        std::lock_guard<std::mutex> lock(base_resource_server_mutex_);
         result = OC::OCPlatform::notifyListOfObservers(resource_handle_,
             interested_observers_, notifResponse);
     } catch (OC::OCException& e) {
@@ -136,6 +137,7 @@ OCEntityHandlerResult BaseResourceServer::requestHandler(
     response->setRequestHandle(request->getRequestHandle());
     response->setResourceHandle(request->getResourceHandle());
 
+    std::lock_guard<std::mutex> lock(base_resource_server_mutex_);
     if (request_type == "GET") {
         ADK_LOG_DEBUG("BaseResourceServer::requestHandle GET %s",
             request->getResourceUri().c_str());
