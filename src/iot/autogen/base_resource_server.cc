@@ -189,17 +189,6 @@ OCEntityHandlerResult BaseResourceServer::observeHandler(
     ObservationInfo observation_info = request->getObservationInfo();
     system_wake_lock_toggle(true, kIotsysServerWakelock, 0);
     if (ObserveAction::ObserveRegister == observation_info.action) {
-        // When clients go away without notifying the server, we will have the
-        // ObserverID for those clients too. This would be cleared by the
-        // stack, on communication failures, only when it attempts to send a
-        // notication
-        // Here, we are expediting that process, by sending a notification, when
-        // a client joins the network. This improves the notification times
-        // to actual available clients
-        OCRepresentation rep;
-        OCEntityHandlerResult result;
-        std::tie(result, rep) = get_cb_(request->getQueryParameters());
-        notify(rep);
         interested_observers_.push_back(observation_info.obsId);
     } else if (ObserveAction::ObserveUnregister == observation_info.action) {
         interested_observers_.erase(std::remove(interested_observers_.begin(),
