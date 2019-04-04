@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -26,6 +26,7 @@
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
 #ifndef SRC_IOT_AUTOGEN_RESOURCE_ATTRIBUTES_SERVER_H_
 #define SRC_IOT_AUTOGEN_RESOURCE_ATTRIBUTES_SERVER_H_
 
@@ -664,10 +665,6 @@ class SelectClientInServerAttr {
         return client_;
     }
 
-    bool getEnable() const {
-        return enable_;
-    }
-
     bool getWakewordStatus() const {
         return wakeword_status_;
     }
@@ -675,11 +672,6 @@ class SelectClientInServerAttr {
     void setClient(std::string client) {
         client_ = std::move(client);
         packed_attributes_.emplace(kClient);
-    }
-
-    void setEnable(bool enable) {
-        enable_ = enable;
-        packed_attributes_.emplace(kEnable);
     }
 
     void setWakewordStatus(bool wakeword_status) {
@@ -699,7 +691,6 @@ class SelectClientInServerAttr {
     std::unordered_set<std::string> unpacked_attributes_;
 
     std::string client_;
-    bool enable_;
     bool wakeword_status_;
 };
 
@@ -848,6 +839,10 @@ class VoiceUIClientServerAttr {
         return version_;
     }
 
+    bool getWakewordStatus() const {
+        return wakeword_status_;
+    }
+
     void setName(std::string name) {
         name_ = std::move(name);
         packed_attributes_.emplace(kName);
@@ -856,6 +851,11 @@ class VoiceUIClientServerAttr {
     void setVersion(std::string version) {
         version_ = std::move(version);
         packed_attributes_.emplace(kVersion);
+    }
+
+    void setWakewordStatus(bool wakeword_status) {
+        wakeword_status_ = wakeword_status;
+        packed_attributes_.emplace(kWakewordStatus);
     }
 
     std::unordered_set<std::string> unpackedAttributes() {
@@ -871,6 +871,7 @@ class VoiceUIClientServerAttr {
 
     std::string name_;
     std::string version_;
+    bool wakeword_status_;
 };
 
 class VoiceUIServerAttr {
@@ -913,38 +914,6 @@ class VoiceUIServerAttr {
 
     std::string getDefaultVoiceUIClient() const {
         return default_voice_ui_client_;
-    }
-
-    bool getEnableAVS() const {
-        return enable_avs_;
-    }
-
-    bool getEnableAVSWakeword() const {
-        return enable_avs_wakeword_;
-    }
-
-    bool getEnableCortana() const {
-        return enable_cortana_;
-    }
-
-    bool getEnableCortanaWakeword() const {
-        return enable_cortana_wakeword_;
-    }
-
-    bool getEnableGVA() const {
-        return enable_gva_;
-    }
-
-    bool getEnableGVAWakeword() const {
-        return enable_gva_wakeword_;
-    }
-
-    bool getEnableModular() const {
-        return enable_modular_;
-    }
-
-    bool getEnableModularWakeword() const {
-        return enable_modular_wakeword_;
     }
 
     bool getEnableVoiceUI() const {
@@ -1025,46 +994,6 @@ class VoiceUIServerAttr {
         packed_attributes_.emplace(kDefaultVoiceUIClient);
     }
 
-    void setEnableAVS(bool enable_avs) {
-        enable_avs_ = enable_avs;
-        packed_attributes_.emplace(kEnableAVS);
-    }
-
-    void setEnableAVSWakeword(bool enable_avs_wakeword) {
-        enable_avs_wakeword_ = enable_avs_wakeword;
-        packed_attributes_.emplace(kEnableAVSWakeword);
-    }
-
-    void setEnableCortana(bool enable_cortana) {
-        enable_cortana_ = enable_cortana;
-        packed_attributes_.emplace(kEnableCortana);
-    }
-
-    void setEnableCortanaWakeword(bool enable_cortana_wakeword) {
-        enable_cortana_wakeword_ = enable_cortana_wakeword;
-        packed_attributes_.emplace(kEnableCortanaWakeword);
-    }
-
-    void setEnableGVA(bool enable_gva) {
-        enable_gva_ = enable_gva;
-        packed_attributes_.emplace(kEnableGVA);
-    }
-
-    void setEnableGVAWakeword(bool enable_gva_wakeword) {
-        enable_gva_wakeword_ = enable_gva_wakeword;
-        packed_attributes_.emplace(kEnableGVAWakeword);
-    }
-
-    void setEnableModular(bool enable_modular) {
-        enable_modular_ = enable_modular;
-        packed_attributes_.emplace(kEnableModular);
-    }
-
-    void setEnableModularWakeword(bool enable_modular_wakeword) {
-        enable_modular_wakeword_ = enable_modular_wakeword;
-        packed_attributes_.emplace(kEnableModularWakeword);
-    }
-
     void setEnableVoiceUI(bool enable_voice_ui) {
         enable_voice_ui_ = enable_voice_ui;
         packed_attributes_.emplace(kEnableVoiceUI);
@@ -1121,14 +1050,6 @@ class VoiceUIServerAttr {
     std::vector<std::string> tts_providers_;
     AuthenticateAVSServerAttr authenticate_avs_;
     std::string default_voice_ui_client_;
-    bool enable_avs_;
-    bool enable_avs_wakeword_;
-    bool enable_cortana_;
-    bool enable_cortana_wakeword_;
-    bool enable_gva_;
-    bool enable_gva_wakeword_;
-    bool enable_modular_;
-    bool enable_modular_wakeword_;
     bool enable_voice_ui_;
     std::vector<std::string> modular_client_languages_;
     std::string selected_asr_provider_;

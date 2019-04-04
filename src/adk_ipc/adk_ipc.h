@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -74,7 +74,7 @@ class AdkIpc {
     bool setSelectedTTSProvider(const std::string& tts_provider);
     bool setSelectedNLUProvider(const std::string& nlu_provider);
 
-    bool enableVoiceUIClient(const std::string& client, bool enable, bool wakeword_status);
+    bool enableVoiceUIClient(const std::string& client, bool wakeword_status);
     bool startOnboarding(const std::string& client);
 
     // Bluetooth settings

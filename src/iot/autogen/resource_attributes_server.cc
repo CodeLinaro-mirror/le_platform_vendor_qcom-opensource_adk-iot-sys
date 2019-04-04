@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -26,6 +26,7 @@
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
 #include "iot/autogen/resource_attributes_server.h"
 
 namespace adk {
@@ -498,9 +499,6 @@ OCRepresentation SelectClientInServerAttr::pack() const {
     if (packed_attributes_.find(kClient) != packed_attributes_.end()) {
         rep[kClient] = client_;
     }
-    if (packed_attributes_.find(kEnable) != packed_attributes_.end()) {
-        rep[kEnable] = enable_;
-    }
     if (packed_attributes_.find(kWakewordStatus) != packed_attributes_.end()) {
         rep[kWakewordStatus] = wakeword_status_;
     }
@@ -512,10 +510,6 @@ void SelectClientInServerAttr::unpack(const OCRepresentation& rep) {
     if (rep.hasAttribute(kClient)) {
         unpacked_attributes_.emplace(kClient);
         client_ = rep[kClient];
-    }
-    if (rep.hasAttribute(kEnable)) {
-        unpacked_attributes_.emplace(kEnable);
-        enable_ = rep[kEnable];
     }
     if (rep.hasAttribute(kWakewordStatus)) {
         unpacked_attributes_.emplace(kWakewordStatus);
@@ -605,6 +599,9 @@ OCRepresentation VoiceUIClientServerAttr::pack() const {
     if (packed_attributes_.find(kVersion) != packed_attributes_.end()) {
         rep[kVersion] = version_;
     }
+    if (packed_attributes_.find(kWakewordStatus) != packed_attributes_.end()) {
+        rep[kWakewordStatus] = wakeword_status_;
+    }
     return rep;
 }
 
@@ -617,6 +614,10 @@ void VoiceUIClientServerAttr::unpack(const OCRepresentation& rep) {
     if (rep.hasAttribute(kVersion)) {
         unpacked_attributes_.emplace(kVersion);
         version_ = rep[kVersion];
+    }
+    if (rep.hasAttribute(kWakewordStatus)) {
+        unpacked_attributes_.emplace(kWakewordStatus);
+        wakeword_status_ = rep[kWakewordStatus];
     }
 }
 
@@ -652,30 +653,6 @@ OCRepresentation VoiceUIServerAttr::pack() const {
     }
     if (packed_attributes_.find(kDefaultVoiceUIClient) != packed_attributes_.end()) {
         rep[kDefaultVoiceUIClient] = default_voice_ui_client_;
-    }
-    if (packed_attributes_.find(kEnableAVS) != packed_attributes_.end()) {
-        rep[kEnableAVS] = enable_avs_;
-    }
-    if (packed_attributes_.find(kEnableAVSWakeword) != packed_attributes_.end()) {
-        rep[kEnableAVSWakeword] = enable_avs_wakeword_;
-    }
-    if (packed_attributes_.find(kEnableCortana) != packed_attributes_.end()) {
-        rep[kEnableCortana] = enable_cortana_;
-    }
-    if (packed_attributes_.find(kEnableCortanaWakeword) != packed_attributes_.end()) {
-        rep[kEnableCortanaWakeword] = enable_cortana_wakeword_;
-    }
-    if (packed_attributes_.find(kEnableGVA) != packed_attributes_.end()) {
-        rep[kEnableGVA] = enable_gva_;
-    }
-    if (packed_attributes_.find(kEnableGVAWakeword) != packed_attributes_.end()) {
-        rep[kEnableGVAWakeword] = enable_gva_wakeword_;
-    }
-    if (packed_attributes_.find(kEnableModular) != packed_attributes_.end()) {
-        rep[kEnableModular] = enable_modular_;
-    }
-    if (packed_attributes_.find(kEnableModularWakeword) != packed_attributes_.end()) {
-        rep[kEnableModularWakeword] = enable_modular_wakeword_;
     }
     if (packed_attributes_.find(kEnableVoiceUI) != packed_attributes_.end()) {
         rep[kEnableVoiceUI] = enable_voice_ui_;
