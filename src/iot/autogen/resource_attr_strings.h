@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -26,6 +26,7 @@
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
 #ifndef SRC_IOT_AUTOGEN_RESOURCE_ATTR_STRINGS_H_
 #define SRC_IOT_AUTOGEN_RESOURCE_ATTR_STRINGS_H_
 
@@ -120,15 +121,6 @@ const char kDeviceFriendlyName[] = "deviceFriendlyName";
 const char kDeviceIdentifier[] = "deviceIdentifier";
 const char kDeviceType[] = "deviceType";
 const char kDiscoverable[] = "discoverable";
-const char kEnable[] = "enable";
-const char kEnableAVS[] = "enableAVS";
-const char kEnableAVSWakeword[] = "enableAVSWakeword";
-const char kEnableCortana[] = "enableCortana";
-const char kEnableCortanaWakeword[] = "enableCortanaWakeword";
-const char kEnableGVA[] = "enableGVA";
-const char kEnableGVAWakeword[] = "enableGVAWakeword";
-const char kEnableModular[] = "enableModular";
-const char kEnableModularWakeword[] = "enableModularWakeword";
 const char kEnableVoiceUI[] = "enableVoiceUI";
 const char kError[] = "error";
 const char kEthernetAdapter[] = "ethernetAdapter";
