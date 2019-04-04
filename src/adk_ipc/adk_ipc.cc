@@ -202,12 +202,12 @@ bool AdkIpc::enableVoiceUI(bool enable) {
     return true;
 }
 
-bool AdkIpc::enableVoiceUIClient(const std::string& client, bool enable, bool /*wakeword_status*/) {
+bool AdkIpc::enableVoiceUIClient(const std::string& client, bool wakeword_status) {
     ADK_LOG_INFO("AdkIpc::enableVoiceUIClient");
     adk::msg::AdkMessage message;
     auto status_message = message.mutable_voiceui_status();
     status_message->set_client(client);
-    status_message->set_status(enable);
+    status_message->set_status(wakeword_status);
     if (!message_service_.Send(message)) {
         ADK_LOG_ERROR("AdkIpc::enableVoiceUIClient failed to send the ipc signal");
         return false;
