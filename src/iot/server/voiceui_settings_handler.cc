@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -64,71 +64,22 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     VoiceUIServerAttr attr;
     OCRepresentation rep;
 
-    // TODO(Shravya): Remove this hardcoding. Read the client list from DB
-    std::vector<VoiceUIClientServerAttr> voice_ui_clients;
-    VoiceUIClientServerAttr client_attr;
-
-    client_attr.setName("Alexa Voice Services");
-    client_attr.setVersion("1.10");
-    voice_ui_clients.emplace_back(client_attr);
-
-    client_attr.setName("Cortana Client");
-    client_attr.setVersion("3.0");
-    voice_ui_clients.emplace_back(client_attr);
-
-    client_attr.setName("Google Voice Assistant");
-    client_attr.setVersion("0.1");
-    voice_ui_clients.emplace_back(client_attr);
-
-    client_attr.setName("Modular Client");
-    client_attr.setVersion("1.0");
-    voice_ui_clients.emplace_back(client_attr);
-
-    attr.setVoiceUIClients(voice_ui_clients);
-
-    bool enable_avs;
-    if (config_->Read(&enable_avs, "voiceui.avs.enabled")) {
-        attr.setEnableAVS(enable_avs);
+    bool enable_voiceui;
+    if (config_->Read(&enable_voiceui, "voiceui.ffv.status.enabled")) {
+        attr.setEnableVoiceUI(enable_voiceui);
     }
 
-    // TODO(Shravya): Uncomment this when the clients are available
-    /*
-    bool enable_cortana;
-    if (!config_->Read(&enable_cortana, "voiceui.cortana.enabled")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings EnableCortana- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
+    std::vector<VoiceUIClientServerAttr> voiceui_clients = getVoiceUIClients();
+    if (!voiceui_clients.empty()) {
+        attr.setVoiceUIClients(voiceui_clients);
     }
-    attr.setEnableCortana(enable_cortana);
-
-    bool enable_gva;
-    if (!config_->Read(&enable_gva, "voiceui.gva.enabled")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings EnableGVA- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    attr.setEnableGVA(enable_gva);
-
-    bool enable_modular;
-    if (!config_->Read(&enable_modular, "voiceui.modular.enabled")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings EnableModular- Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    attr.setEnableModular(enable_modular);
-    */
 
     std::string default_voice_ui_client;
     if (config_->Read(&default_voice_ui_client, "voiceui.ffv.default.client")) {
         attr.setDefaultVoiceUIClient(default_voice_ui_client);
     }
 
-    // TODO(Shravya): Enable this when config supports reading an enum and remove the lists hard coding
-    /*
-    std::string avs_locales;
-    if (!config_->Read(&avs_locales, "voiceui.avs.locale.list")) {
-        ADK_LOG_ERROR("VoiceUISettingsHandler::getVoiceUISettings AVSLocaleList - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    avs_locale_list = split(avs_locales, ',');
-    */
+    // TODO(Shravya): Remove this hardcoding when config read for enum is available
     std::vector<std::string> avs_locale_list{"en-US", "en-GB", "de-DE", "en-IN", "en-CA", "ja-JP", "en-AU", "fr-FR"};
     attr.setAVSLocaleList(avs_locale_list);
 
@@ -220,6 +171,69 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     return std::make_tuple(OC_EH_OK, attr.pack());
 }
 
+std::vector<VoiceUIClientServerAttr> VoiceUISettingsHandler::getVoiceUIClients() {
+    ADK_LOG_INFO("VoiceUISettingsHandler::getVoiceUIClients");
+
+    std::vector<VoiceUIClientServerAttr> voiceui_clients;
+    VoiceUIClientServerAttr client_attr;
+
+    // TODO(Shravya): Remove the hardcoding when config read for enum is available
+    bool enable_client = false;
+    // check AVS support
+    if (config_->Read(&enable_client, "voiceui.avs.enabled")) {
+        if (enable_client) {
+            client_attr.setName("AVS");
+            client_attr.setVersion("1.10");
+            bool wakeword_status;
+            if (config_->Read(&wakeword_status, "voiceui.avs.wakeword")) {
+                client_attr.setWakewordStatus(wakeword_status);
+            }
+            voiceui_clients.emplace_back(client_attr);
+            enable_client = false;
+        }
+    }
+    // check GVA support
+    if (config_->Read(&enable_client, "voiceui.gva.enabled")) {
+        if (enable_client) {
+            client_attr.setName("GVA");
+            client_attr.setVersion("0.1");
+            bool wakeword_status;
+            if (config_->Read(&wakeword_status, "voiceui.gva.wakeword")) {
+                client_attr.setWakewordStatus(wakeword_status);
+            }
+            voiceui_clients.emplace_back(client_attr);
+            enable_client = false;
+        }
+    }
+    // check cortana support
+    if (config_->Read(&enable_client, "voiceui.cortana.enabled")) {
+        if (enable_client) {
+            client_attr.setName("CORTANA");
+            client_attr.setVersion("3.0");
+            bool wakeword_status;
+            if (config_->Read(&wakeword_status, "voiceui.cortana.wakeword")) {
+                client_attr.setWakewordStatus(wakeword_status);
+            }
+            voiceui_clients.emplace_back(client_attr);
+            enable_client = false;
+        }
+    }
+    // check modular client support
+    if (config_->Read(&enable_client, "voiceui.modular.enabled")) {
+        if (enable_client) {
+            client_attr.setName("MODULAR");
+            client_attr.setVersion("1.0");
+            bool wakeword_status;
+            if (config_->Read(&wakeword_status, "voiceui.modular.wakeword")) {
+                client_attr.setWakewordStatus(wakeword_status);
+            }
+            voiceui_clients.emplace_back(client_attr);
+            enable_client = false;
+        }
+    }
+    return voiceui_clients;
+}
+
 OCEntityHandlerResult VoiceUISettingsHandler::postVoiceUISettings(VoiceUIServerAttr attr) {
     ADK_LOG_INFO("VoiceUISettingsHandler::postVoiceUISettings");
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
@@ -298,19 +312,18 @@ OCEntityHandlerResult VoiceUISettingsHandler::postVoiceUISettings(VoiceUIServerA
 
 OCEntityHandlerResult VoiceUISettingsHandler::enableVoiceUIClient(SelectClientInServerAttr attr) {
     ADK_LOG_INFO("VoiceUISettingsHandler::enableVoiceUIClient");
+
     std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
-    if ((unpacked.find(std::string(kClient)) == unpacked.end()) || (unpacked.find(std::string(kEnable)) == unpacked.end())
-        || (unpacked.find(std::string(kWakewordStatus)) == unpacked.end())) {
+    if ((unpacked.find(std::string(kClient)) == unpacked.end()) || (unpacked.find(std::string(kWakewordStatus)) == unpacked.end())) {
         ADK_LOG_ERROR("INVALID REQUEST");
         return OC_EH_BAD_REQ;
     }
     std::string client = attr.getClient();
-    bool enable = attr.getEnable();
     bool wakeword_status = attr.getWakewordStatus();
     if (client.empty()) {
         return OC_EH_BAD_REQ;
     }
-    if (!adk_ipc_->enableVoiceUIClient(client, enable, wakeword_status)) {
+    if (!adk_ipc_->enableVoiceUIClient(client, wakeword_status)) {
         return OC_EH_ERROR;
     }
 
