@@ -33,6 +33,7 @@
 #include <OCApi.h>
 #include <memory>
 #include <mutex>
+#include <queue>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -67,17 +68,23 @@ class BaseResourceServer {
     bool registerResource(std::string res_uri,
         const std::string& res_type, const std::string& res_iface,
         std::vector<std::string> extra_ifaces, uint8_t res_prop);
-    OCStackResult notify(OCRepresentation rep);
+    void addNotifyQueue(OCRepresentation rep);
 
  private:
     OCEntityHandlerResult requestHandler(const std::shared_ptr<OCResourceRequest>& request);
     OCEntityHandlerResult observeHandler(const std::shared_ptr<OCResourceRequest>& request);
+
+    void notify();
 
  private:
     OCResourceHandle resource_handle_;
     ObservationIds interested_observers_;
 
     std::mutex base_resource_server_mutex_;
+    std::mutex notif_mutex_;
+    std::queue<OCRepresentation> notif_rep_queue_;
+
+    bool request_running_;
     GetCb get_cb_;
     PostCb post_cb_;
 };
