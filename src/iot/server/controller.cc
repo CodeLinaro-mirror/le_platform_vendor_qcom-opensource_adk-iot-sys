@@ -142,48 +142,27 @@ OCStackResult Controller::init() {
 
 void Controller::notifyBluetoothSettings(const OC::OCRepresentation& rep) {
     ADK_LOG_INFO("Controller::notifyBluetoothSettings");
-    OCStackResult result = resource_server_->notifyBluetooth(rep);
-    if (OC_STACK_OK != result) {
-        ADK_LOG_ERROR(
-            "Controller::notifyBluetoothSettings notify failed result code: %d",
-            static_cast<std::underlying_type<OCStackResult>::type>(result));
-    }
+    resource_server_->notifyBluetooth(rep);
 }
 
 void Controller::notifyNetworkSettings(const OC::OCRepresentation& rep) {
     ADK_LOG_INFO("Controller::notifyNetworkSettings");
-    OCStackResult result = resource_server_->notifyNetwork(rep);
-    if (OC_STACK_OK != result) {
-        ADK_LOG_ERROR("Controller::notifyNetworkSettings notify failed result code: %d",
-            static_cast<std::underlying_type<OCStackResult>::type>(result));
-    }
+    resource_server_->notifyNetwork(rep);
 }
 
 void Controller::notifySystemSettings(const OC::OCRepresentation& rep) {
     ADK_LOG_INFO("Controller::notifySystemSettings");
-    OCStackResult result = resource_server_->notifySystem(rep);
-    if (OC_STACK_OK != result) {
-        ADK_LOG_ERROR("Controller::notifySystemSettings notify failed result code: %d",
-            static_cast<std::underlying_type<OCStackResult>::type>(result));
-    }
+    resource_server_->notifySystem(rep);
 }
 
 void Controller::notifyVoiceUISettings(const OC::OCRepresentation& rep) {
     ADK_LOG_INFO("Controller::notifyVoiceUISettings");
-    OCStackResult result = resource_server_->notifyVoiceUI(rep);
-    if (OC_STACK_OK != result) {
-        ADK_LOG_ERROR("Controller::notifyVoiceUISettings notify failed result code: %d",
-            static_cast<std::underlying_type<OCStackResult>::type>(result));
-    }
+    resource_server_->notifyVoiceUI(rep);
 }
 
 void Controller::notifyZigbeeSettings(const OC::OCRepresentation& rep) {
     ADK_LOG_INFO("Controller::notifyZigbeeSettings");
-    OCStackResult result = resource_server_->notifyZigbee(rep);
-    if (OC_STACK_OK != result) {
-        ADK_LOG_ERROR("Controller::notifyZigbeeSettings notify failed result code: %d",
-            static_cast<std::underlying_type<OCStackResult>::type>(result));
-    }
+    resource_server_->notifyZigbee(rep);
 }
 
 OCStackResult Controller::setDeviceInfo() {
