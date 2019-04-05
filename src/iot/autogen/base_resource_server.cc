@@ -75,7 +75,14 @@ bool BaseResourceServer::registerResource(std::string res_uri,
                 try {
                     // TODO(Ravee) - Not sure why the request handler generate
                     // an exception. This is tracked as a CR 2402887
-                    return requestHandler(request);
+                    OCEntityHandlerResult result = requestHandler(request);
+                    {
+                        std::lock_guard<std::mutex> lock(notif_mutex_);
+                        if (!notif_rep_queue_.empty()) {
+                            notify();
+                        }
+                    }
+                    return result;
                 } catch (OC::OCException& e) {
                     return OC_EH_ERROR;
                 }
@@ -98,39 +105,56 @@ bool BaseResourceServer::registerResource(std::string res_uri,
     return true;
 }
 
-OCStackResult BaseResourceServer::notify(OCRepresentation rep) {
+void BaseResourceServer::addNotifyQueue(OCRepresentation rep) {
+    ADK_LOG_INFO("BaseResourceServer::addNotifyQueue");
+    std::lock_guard<std::mutex> lock(notif_mutex_);
+    notif_rep_queue_.emplace(rep);
+    if (!request_running_) {
+        notify();
+    }
+}
+
+void BaseResourceServer::notify() {
+    ADK_LOG_INFO("BaseResourceServer::notify");
     system_wake_lock_toggle(true, kIotsysServerWakelock, 0);
     if (interested_observers_.empty()) {
         system_wake_lock_toggle(false, kIotsysServerWakelock, 0);
-        return OC_STACK_ERROR;
+        return;
     }
-    std::shared_ptr<OCResourceResponse> notifResponse =
-        std::make_shared<OCResourceResponse>();
-    notifResponse->setResourceRepresentation(rep);
 
-    // It's mandatory to catch the exception here for the following reason
-    // When application asks to notify the list of observers, stack internally
-    // checks if the numbers of notifications sent by it matches the number of
-    // observers provided the application. If there is a mismatch it raises
-    // an exception, which causes abort if not caught.
-    // When the clients go off the network, without informing the server, there
-    // is always a mismatch.
-    OCStackResult result = OC_STACK_ERROR;
-    try {
-        std::lock_guard<std::mutex> lock(base_resource_server_mutex_);
-        result = OC::OCPlatform::notifyListOfObservers(resource_handle_,
-            interested_observers_, notifResponse);
-    } catch (OC::OCException& e) {
-        // Nothing to be done
+    std::lock_guard<std::mutex> lock(base_resource_server_mutex_);
+    while (!notif_rep_queue_.empty()) {
+        OCRepresentation rep = notif_rep_queue_.front();
+        notif_rep_queue_.pop();
+        std::shared_ptr<OCResourceResponse> notifResponse =
+            std::make_shared<OCResourceResponse>();
+        notifResponse->setResourceRepresentation(rep);
+
+        // It's mandatory to catch the exception here for the following reason
+        // When application asks to notify the list of observers, stack internally
+        // checks if the numbers of notifications sent by it matches the number of
+        // observers provided the application. If there is a mismatch it raises
+        // an exception, which causes abort if not caught.
+        // When the clients go off the network, without informing the server, there
+        // is always a mismatch.
+        try {
+            OC::OCPlatform::notifyListOfObservers(resource_handle_,
+                interested_observers_, notifResponse);
+        } catch (OC::OCException& e) {
+            // Nothing to be done
+        }
     }
     system_wake_lock_toggle(false, kIotsysServerWakelock, 0);
-    return result;
 }
 
 /*Pass on the requests to the application using the Handlers*/
 OCEntityHandlerResult BaseResourceServer::requestHandler(
     const std::shared_ptr<OCResourceRequest>& request) {
     system_wake_lock_toggle(true, kIotsysServerWakelock, 0);
+    {
+        std::lock_guard<std::mutex> notif_lock(notif_mutex_);
+        request_running_ = true;
+    }
     OCEntityHandlerResult result = OC_EH_ERROR;
     auto request_type = request->getRequestType();
     auto response = std::make_shared<OC::OCResourceResponse>();
@@ -175,6 +199,10 @@ OCEntityHandlerResult BaseResourceServer::requestHandler(
         if (OC_STACK_OK == OC::OCPlatform::sendResponse(response)) {
             ADK_LOG_DEBUG("requestHandle: Sent POST request response");
         }
+    }
+    {
+        std::lock_guard<std::mutex> notif_lock(notif_mutex_);
+        request_running_ = false;
     }
     // When stack clears unreachable observers, it internally create a request
     // to deregister the observer, during which the REST Method is NO_METHOD(empty)
