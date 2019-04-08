@@ -34,8 +34,8 @@
 #include <linux/wireless.h>
 #include <sys/ioctl.h>
 
-#include "iot/server/controller.h"
 #include "adk/log.h"
+#include "iot/server/controller.h"
 
 namespace adk {
 namespace iotivity_iotsys {

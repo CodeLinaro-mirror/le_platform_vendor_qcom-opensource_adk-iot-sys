@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -40,6 +40,7 @@
 #include "iot/server/network_settings_handler.h"
 #include "iot/server/system_settings_handler.h"
 #include "iot/server/voiceui_settings_handler.h"
+#include "iot/server/zigbee_settings_handler.h"
 
 namespace adk {
 namespace iotivity_iotsys {
@@ -48,8 +49,8 @@ using CrudReturnType = std::tuple<OCEntityHandlerResult, OCRepresentation>;
 
 class Controller {
  public:
-    Controller(std::string dev_type, std::string dev_name)
-        : device_type_{std::move(dev_type)}, device_name_{std::move(dev_name)} {}
+    explicit Controller(std::string dev_type)
+        : device_type_{std::move(dev_type)} {}
 
     ~Controller();
 
@@ -60,6 +61,9 @@ class Controller {
     void notifyNetworkSettings(const OC::OCRepresentation& rep);
     void notifySystemSettings(const OC::OCRepresentation& rep);
     void notifyVoiceUISettings(const OC::OCRepresentation& rep);
+    void notifyZigbeeSettings(const OC::OCRepresentation& rep);
+
+    void setDeviceName(std::string device_name) { device_name_ = device_name; }
 
  private:
     OCStackResult setDeviceInfo();
@@ -116,15 +120,30 @@ class Controller {
     CrudReturnType startAVSOnboardingPost(
         const QueryParamsMap& qp, const OCRepresentation& req_rep);
 
+    // Zigbee Settings
+    CrudReturnType zigbeeGet(
+        const QueryParamsMap& qp);
+    CrudReturnType enableZbAdapterPost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+    CrudReturnType formZbNetworkPost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+    CrudReturnType joinZbNetworkPost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+    CrudReturnType setZbFriendlyNamePost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+    CrudReturnType startZbJoiningPost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
+
  private:
     std::unique_ptr<BluetoothSettingsHandler> bluetooth_settings_handler_;
     std::unique_ptr<NetworkSettingsHandler> network_settings_handler_;
     std::unique_ptr<SystemSettingsHandler> system_settings_handler_;
     std::unique_ptr<VoiceUISettingsHandler> voiceui_settings_handler_;
+    std::unique_ptr<ZigbeeSettingsHandler> zigbee_settings_handler_;
 
     std::unique_ptr<ResourceServer> resource_server_;
     const std::string device_type_;
-    const std::string device_name_;
+    std::string device_name_;
 };
 }  // namespace iotivity_iotsys
 }  // namespace adk

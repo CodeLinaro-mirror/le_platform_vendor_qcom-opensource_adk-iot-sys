@@ -768,55 +768,31 @@ void ZbDeviceServerAttr::unpack(const OCRepresentation& rep) {
     }
 }
 
-OCRepresentation ZbErrorServerAttr::pack() const {
-    OCRepresentation rep;
-
-    if (packed_attributes_.find(kIdentifier) != packed_attributes_.end()) {
-        rep[kIdentifier] = identifier_;
-    }
-    if (packed_attributes_.find(kStatus) != packed_attributes_.end()) {
-        rep[kStatus] = status_;
-    }
-    return rep;
-}
-
-void ZbErrorServerAttr::unpack(const OCRepresentation& rep) {
-    unpacked_attributes_.clear();
-    if (rep.hasAttribute(kIdentifier)) {
-        unpacked_attributes_.emplace(kIdentifier);
-        identifier_ = rep[kIdentifier];
-    }
-    if (rep.hasAttribute(kStatus)) {
-        unpacked_attributes_.emplace(kStatus);
-        status_ = rep[kStatus];
-    }
-}
-
 ZbSignalServerAttr::SignalName ZbSignalServerAttr::signalNameFromString(const std::string& str) const {
-    if (str == "joiningStopped") {
-        return SignalName::kJoiningStopped;
+    if (str == "networkFormed") {
+        return SignalName::kNetworkFormed;
     }
-    if (str == "joiningStarted") {
-        return SignalName::kJoiningStarted;
+    if (str == "networkJoined") {
+        return SignalName::kNetworkJoined;
     }
     if (str == "unknown") {
         return SignalName::kUnknown;
     }
 
-    return SignalName::kJoiningStopped;
+    return SignalName::kNetworkFormed;
 }
 
 std::string ZbSignalServerAttr::signalNameToString(ZbSignalServerAttr::SignalName val) const {
     switch (val) {
-        case SignalName::kJoiningStopped:
-            return "joiningStopped";
-        case SignalName::kJoiningStarted:
-            return "joiningStarted";
+        case SignalName::kNetworkFormed:
+            return "networkFormed";
+        case SignalName::kNetworkJoined:
+            return "networkJoined";
         case SignalName::kUnknown:
             return "unknown";
     }
 
-    return "joiningStopped";
+    return "networkFormed";
 }
 
 OCRepresentation ZbSignalServerAttr::pack() const {
@@ -873,7 +849,7 @@ ZigbeeServerAttr::CoordinatorState ZigbeeServerAttr::coordinatorStateFromString(
     if (str == "nominated") {
         return CoordinatorState::kNominated;
     }
-    if (str == "not-nominated") {
+    if (str == "notNominated") {
         return CoordinatorState::kNotNominated;
     }
     if (str == "unknown") {
@@ -888,7 +864,7 @@ std::string ZigbeeServerAttr::coordinatorStateToString(ZigbeeServerAttr::Coordin
         case CoordinatorState::kNominated:
             return "nominated";
         case CoordinatorState::kNotNominated:
-            return "not-nominated";
+            return "notNominated";
         case CoordinatorState::kUnknown:
             return "unknown";
     }
@@ -932,7 +908,7 @@ OCRepresentation ZigbeeServerAttr::pack() const {
         rep[kCoordinatorState] = coordinatorStateToString(coordinator_state_);
     }
     if (packed_attributes_.find(kError) != packed_attributes_.end()) {
-        rep[kError] = error_.pack();
+        rep[kError] = error_;
     }
     if (packed_attributes_.find(kJoinedDevices) != packed_attributes_.end()) {
         std::vector<OCRepresentation> reps;
@@ -948,6 +924,14 @@ OCRepresentation ZigbeeServerAttr::pack() const {
         rep[kSignal] = signal_.pack();
     }
     return rep;
+}
+
+void ZigbeeServerAttr::unpack(const OCRepresentation& rep) {
+    unpacked_attributes_.clear();
+    if (rep.hasAttribute(kError)) {
+        unpacked_attributes_.emplace(kError);
+        error_ = rep[kError];
+    }
 }
 
 }  // namespace iotivity_iotsys

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -30,6 +30,7 @@
 
 #include <OCApi.h>
 #include <OCPlatform.h>
+
 #include "adk/log.h"
 
 namespace adk {
@@ -41,6 +42,8 @@ using OC::OCResourceResponse;
 using OC::RequestHandlerFlag;
 
 BaseResourceServer::~BaseResourceServer() {
+    get_cb_ = nullptr;
+    post_cb_ = nullptr;
     OCStackResult result = OC::OCPlatform::unregisterResource(resource_handle_);
     if (OC_STACK_OK != result) {
         ADK_LOG_ERROR("~BaseResourceServer: Unregister failed %d", result);
@@ -65,7 +68,13 @@ bool BaseResourceServer::registerResource(std::string res_uri,
                 observeHandler(request);
             }
             if ((flag & RequestHandlerFlag::RequestFlag) == RequestHandlerFlag::RequestFlag) {
-                return requestHandler(request);
+                try {
+                    // TODO(Ravee) - Not sure why the request handler generate
+                    // an exception. This is tracked as a CR 2402887
+                    return requestHandler(request);
+                } catch (OC::OCException& e) {
+                    return OC_EH_ERROR;
+                }
             }
             ADK_LOG_ERROR("entityHandler: Unsupported request flag %d", flag);
             return OC_EH_ERROR;
@@ -93,23 +102,35 @@ OCStackResult BaseResourceServer::notify(OCRepresentation rep) {
         std::make_shared<OCResourceResponse>();
     notifResponse->setResourceRepresentation(rep);
 
-    return OC::OCPlatform::notifyListOfObservers(resource_handle_,
-        interested_observers_, notifResponse);
+    // It's mandatory to catch the exception here for the following reason
+    // When application asks to notify the list of observers, stack internally
+    // checks if the numbers of notifications sent by it matches the number of
+    // observers provided the application. If there is a mismatch it raises
+    // an exception, which causes abort if not caught.
+    // When the clients go off the network, without informing the server, there
+    // is always a mismatch.
+    OCStackResult result = OC_STACK_ERROR;
+    try {
+        result = OC::OCPlatform::notifyListOfObservers(resource_handle_,
+            interested_observers_, notifResponse);
+    } catch (OC::OCException& e) {
+        // Nothing to be done
+    }
+    return result;
 }
 
 /*Pass on the requests to the application using the Handlers*/
 OCEntityHandlerResult BaseResourceServer::requestHandler(
     const std::shared_ptr<OCResourceRequest>& request) {
-    ADK_LOG_DEBUG("BaseResourceServer::requestHandle %s",
-        request->getResourceUri().c_str());
-
-    OCEntityHandlerResult result;
+    OCEntityHandlerResult result = OC_EH_ERROR;
     auto request_type = request->getRequestType();
     auto response = std::make_shared<OC::OCResourceResponse>();
     response->setRequestHandle(request->getRequestHandle());
     response->setResourceHandle(request->getResourceHandle());
 
     if (request_type == "GET") {
+        ADK_LOG_DEBUG("BaseResourceServer::requestHandle GET %s",
+            request->getResourceUri().c_str());
         OCRepresentation rep;
         result = OC_EH_METHOD_NOT_ALLOWED;
 
@@ -126,6 +147,8 @@ OCEntityHandlerResult BaseResourceServer::requestHandler(
         }
     } else if (request_type == "POST") {
         /*POST can create new resource or just act like PUT*/
+        ADK_LOG_DEBUG("BaseResourceServer::requestHandle POST %s",
+            request->getResourceUri().c_str());
         OCRepresentation req_rep = request->getResourceRepresentation();
         OCRepresentation rep;
         result = OC_EH_METHOD_NOT_ALLOWED;
@@ -142,10 +165,11 @@ OCEntityHandlerResult BaseResourceServer::requestHandler(
         if (OC_STACK_OK == OC::OCPlatform::sendResponse(response)) {
             ADK_LOG_DEBUG("requestHandle: Sent POST request response");
         }
-    } else {
-        result = OC_EH_ERROR;
-        ADK_LOG_ERROR("requestHandle: Unsupported Request Type %s", request_type.c_str());
     }
+    // When stack clears unreachable observers, it internally create a request
+    // to deregister the observer, during which the REST Method is NO_METHOD(empty)
+    // so else case with log print is misleading, as if we are unable to
+    // handle a request
 
     return result;
 }
@@ -154,6 +178,17 @@ OCEntityHandlerResult BaseResourceServer::observeHandler(
     const std::shared_ptr<OCResourceRequest>& request) {
     ObservationInfo observation_info = request->getObservationInfo();
     if (ObserveAction::ObserveRegister == observation_info.action) {
+        // When clients go away without notifying the server, we will have the
+        // ObserverID for those clients too. This would be cleared by the
+        // stack, on communication failures, only when it attempts to send a
+        // notication
+        // Here, we are expediting that process, by sending a notification, when
+        // a client joins the network. This improves the notification times
+        // to actual available clients
+        OCRepresentation rep;
+        OCEntityHandlerResult result;
+        std::tie(result, rep) = get_cb_(request->getQueryParameters());
+        notify(rep);
         interested_observers_.push_back(observation_info.obsId);
     } else if (ObserveAction::ObserveUnregister == observation_info.action) {
         interested_observers_.erase(std::remove(interested_observers_.begin(),

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -68,7 +68,7 @@ static bool startIoTSys() {
     }
 
     std::unique_ptr<adk::iotivity_iotsys::Controller> server_controller =
-        std::make_unique<adk::iotivity_iotsys::Controller>("qti.d.iotsys", "IoTSys Server");
+        std::make_unique<adk::iotivity_iotsys::Controller>("qti.d.iotsys");
     result = server_controller->init();
     if (result != OC_STACK_OK) {
         ADK_LOG_ERROR("startIoTSys: Failed to start Servers: %d", result);

@@ -39,6 +39,7 @@
 #include "iot/server/network_settings_listener.h"
 #include "iot/server/system_settings_listener.h"
 #include "iot/server/voiceui_settings_listener.h"
+#include "iot/server/zigbee_settings_listener.h"
 
 namespace adk {
 namespace iotivity_iotsys {
@@ -56,6 +57,7 @@ class AdkIpc {
     void registerNetworkSettingsListener(NetworkSettingsListener* listener);
     void registerBluetoothSettingsListener(BluetoothSettingsListener* listener);
     void registerVoiceUISettingsListener(VoiceUISettingsListener* listener);
+    void registerZigbeeSettingsListener(ZigbeeSettingsListener* listener);
 
     // System settings
     bool deviceFriendlyNameChanged(const std::string& device_friendly_name);
@@ -89,6 +91,16 @@ class AdkIpc {
     bool getBtAdapterState();
     bool cancelBtDiscoveryMode();
 
+    // Zigbee settings
+    bool enableZb(bool enable);
+    bool formZbNetwork();
+    bool joinZbNetwork();
+    bool setZbFriendlyName(int64_t device_identifier, const std::string& friendly_name);
+    bool startZbJoining(int timeout_secs);
+    bool getZbAdapterStatus();
+    bool getZbCoordinatorStatus();
+    bool getZbDeviceList();
+
  private:
     AdkIpc();
 
@@ -114,11 +126,21 @@ class AdkIpc {
     void avsOnboardingError(adk::msg::AdkMessage message);
     void authenticateAvs(adk::msg::AdkMessage message);
 
+    void zbAdapterEnabled(adk::msg::AdkMessage message);
+    void zbAdapterDisabled(adk::msg::AdkMessage message);
+    void zbCoordinatorState(adk::msg::AdkMessage message);
+    void zbJoiningState(adk::msg::AdkMessage message);
+    void zbJoinedDevices(adk::msg::AdkMessage message);
+    void zbNetworkFormed(adk::msg::AdkMessage message);
+    void zbNetworkJoined(adk::msg::AdkMessage message);
+    void zbError(adk::msg::AdkMessage message);
+
     // listeners
     BluetoothSettingsListener* bt_settings_listener_;
     NetworkSettingsListener* network_settings_listener_;
     VoiceUISettingsListener* voiceui_settings_listener_;
     SystemSettingsListener* system_settings_listener_;
+    ZigbeeSettingsListener* zigbee_settings_listener_;
 
     adk::msg::AdkMessageService message_service_;
 };

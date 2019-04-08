@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -52,73 +52,101 @@ bool AdkIpc::Start() {
         return false;
     }
 
+    using std::placeholders::_1;
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityWifiConnected,
-        std::bind(&AdkIpc::wifiConnected, this, std::placeholders::_1));
+        std::bind(&AdkIpc::wifiConnected, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtEnabled,
-        std::bind(&AdkIpc::btAdapterEnabled, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btAdapterEnabled, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtDisabled,
-        std::bind(&AdkIpc::btAdapterDisabled, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btAdapterDisabled, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtConnected,
-        std::bind(&AdkIpc::btDeviceConnected, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btDeviceConnected, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtDisconnected,
-        std::bind(&AdkIpc::btDeviceDisconnected, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btDeviceDisconnected, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtScanresult,
-        std::bind(&AdkIpc::btScanResult, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btScanResult, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtScanstopped,
-        std::bind(&AdkIpc::btScanStopped, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btScanStopped, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtErrorresponse,
-        std::bind(&AdkIpc::btErrorResponse, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btErrorResponse, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtPaired,
-        std::bind(&AdkIpc::btDevicePaired, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btDevicePaired, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtUnpaired,
-        std::bind(&AdkIpc::btDeviceUnpaired, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btDeviceUnpaired, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtClearpairedlist,
-        std::bind(&AdkIpc::btPairedListCleared, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btPairedListCleared, this, _1));
 
     message_service_.Subscribe(adk::msg::AdkMessage::kConnectivityBtPairlist,
-        std::bind(&AdkIpc::btGetPairedDevicesResult, this,
-            std::placeholders::_1));
+        std::bind(&AdkIpc::btGetPairedDevicesResult, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtDiscoverable,
-        std::bind(&AdkIpc::btDiscoverable, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btDiscoverable, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtState,
-        std::bind(&AdkIpc::btAdapterState, this, std::placeholders::_1));
+        std::bind(&AdkIpc::btAdapterState, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kVoiceuiDatabaseUpdated,
-        std::bind(&AdkIpc::voiceUIDbUpdated, this, std::placeholders::_1));
+        std::bind(&AdkIpc::voiceUIDbUpdated, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kVoiceuiAuthenticateAvs,
-        std::bind(&AdkIpc::authenticateAvs, this, std::placeholders::_1));
+        std::bind(&AdkIpc::authenticateAvs, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kVoiceuiAvsOnboardingError,
-        std::bind(&AdkIpc::avsOnboardingError, this, std::placeholders::_1));
+        std::bind(&AdkIpc::avsOnboardingError, this, _1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityZigbeeCoordinatorStatus,
+        std::bind(&AdkIpc::zbCoordinatorState, this, _1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityZigbeeDeviceList,
+        std::bind(&AdkIpc::zbJoinedDevices, this, _1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityZigbeeDisabled,
+        std::bind(&AdkIpc::zbAdapterDisabled, this, _1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityZigbeeEnabled,
+        std::bind(&AdkIpc::zbAdapterEnabled, this, _1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityZigbeeError,
+        std::bind(&AdkIpc::zbError, this, _1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityZigbeeNetworkFormed,
+        std::bind(&AdkIpc::zbNetworkFormed, this, _1));
+
+    message_service_.Subscribe(
+        adk::msg::AdkMessage::kConnectivityZigbeeNetworkJoined,
+        std::bind(&AdkIpc::zbNetworkJoined, this, _1));
     return true;
 }
 
@@ -139,6 +167,11 @@ void AdkIpc::registerBluetoothSettingsListener(
 void AdkIpc::registerVoiceUISettingsListener(
     VoiceUISettingsListener* listener) {
     voiceui_settings_listener_ = listener;
+}
+
+void AdkIpc::registerZigbeeSettingsListener(
+    ZigbeeSettingsListener* listener) {
+    zigbee_settings_listener_ = listener;
 }
 
 bool AdkIpc::deviceFriendlyNameChanged(
@@ -406,6 +439,101 @@ bool AdkIpc::cancelBtDiscoveryMode() {
     message.mutable_connectivity_bt_setdiscoverable();
     if (!message_service_.Send(message)) {
         ADK_LOG_ERROR("AdkIpc::cancelBtDiscoveryMode failed to send the ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::enableZb(bool enable) {
+    ADK_LOG_INFO("AdkIpc::enableZb");
+    adk::msg::AdkMessage message;
+    if (enable) {
+        message.mutable_connectivity_zigbee_enable();
+    } else {
+        message.mutable_connectivity_zigbee_disable();
+    }
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::enableZb failed to send the ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::formZbNetwork() {
+    ADK_LOG_INFO("AdkIpc::formZbNetwork");
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_zigbee_form_network();
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::formZbNetwork Failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::joinZbNetwork() {
+    ADK_LOG_INFO("AdkIpc::joinZbNetwork");
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_zigbee_join_network();
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::joinZbNetwork Failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::setZbFriendlyName(int64_t device_identifier, const std::string& friendly_name) {
+    ADK_LOG_INFO("AdkIpc::setZbFriendlyName");
+    adk::msg::AdkMessage message;
+    auto friendly_name_message = message.mutable_connectivity_zigbee_set_device_name();
+    friendly_name_message->set_device_identifier(device_identifier);
+    friendly_name_message->set_name(friendly_name);
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::setZbFriendlyName Failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::startZbJoining(int timeout_secs) {
+    ADK_LOG_INFO("AdkIpc::startZbJoining");
+    adk::msg::AdkMessage message;
+    auto allow_joining_message = message.mutable_connectivity_zigbee_allow_device_joining();
+    allow_joining_message->set_duration(timeout_secs);
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::startZbJoining Failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::getZbAdapterStatus() {
+    ADK_LOG_INFO("AdkIpc::getZbAdapterStatus");
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_zigbee_get_adapter_state();
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::getZbAdapterStatus Failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::getZbCoordinatorStatus() {
+    ADK_LOG_INFO("AdkIpc::getZbCoordinatorStatus");
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_zigbee_get_coordinator_status();
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::getZbCoordinatorStatus Failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
+bool AdkIpc::getZbDeviceList() {
+    ADK_LOG_INFO("AdkIpc::getZbDeviceList");
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_zigbee_request_device_list();
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::getZbDeviceList Failed to send ipc signal");
         return false;
     }
     return true;
@@ -706,5 +834,121 @@ void AdkIpc::avsOnboardingError(adk::msg::AdkMessage message) {
     voiceui_settings_listener_->avsOnboardingError(client, error, reattempt);
 }
 
+void AdkIpc::zbAdapterEnabled(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespace_rcd{dbus_args.group};
+    std::string property_rcd{dbus_args.name};
+    ADK_LOG_INFO("AdkIpc::zbAdapterEnabled namespace: %s property: %s",
+        namespace_rcd.c_str(), property_rcd.c_str());
+
+    if (zigbee_settings_listener_ == nullptr) {
+        ADK_LOG_ERROR("AdkIpc::zbAdapterEnabled no registered listener found");
+        return;
+    }
+    if (message.connectivity_zigbee_enabled().status()) {
+        zigbee_settings_listener_->zbAdapterState(true);
+    } else {
+        ADK_LOG_ERROR("AdkIpc::zbAdapterEnabled enable failed");
+    }
+}
+
+void AdkIpc::zbAdapterDisabled(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespace_rcd{dbus_args.group};
+    std::string property_rcd{dbus_args.name};
+    ADK_LOG_INFO("AdkIpc::zbAdapterEnabled namespace: %s property: %s",
+        namespace_rcd.c_str(), property_rcd.c_str());
+
+    if (zigbee_settings_listener_ == nullptr) {
+        ADK_LOG_ERROR("AdkIpc::zbAdapterEnabled no registered listener found");
+        return;
+    }
+    if (message.connectivity_zigbee_disabled().status()) {
+        zigbee_settings_listener_->zbAdapterState(false);
+    } else {
+        ADK_LOG_ERROR("AdkIpc::zbAdapterDisabled disable failed");
+    }
+}
+
+void AdkIpc::zbCoordinatorState(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespace_rcd{dbus_args.group};
+    std::string property_rcd{dbus_args.name};
+    ADK_LOG_INFO("AdkIpc::zbCoordinatorState namespace: %s property: %s",
+        namespace_rcd.c_str(), property_rcd.c_str());
+
+    if (zigbee_settings_listener_ == nullptr) {
+        ADK_LOG_ERROR("AdkIpc::zbCoordinatorState no registered listener found");
+        return;
+    }
+    if (message.connectivity_zigbee_coordinator_status().status() == "true") {
+        zigbee_settings_listener_->zbCoordinatorState(true);
+    } else {
+        zigbee_settings_listener_->zbCoordinatorState(false);
+    }
+}
+
+void AdkIpc::zbError(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespace_rcd{dbus_args.group};
+    std::string property_rcd{dbus_args.name};
+    ADK_LOG_INFO("AdkIpc::zbError namespace: %s property: %s",
+        namespace_rcd.c_str(), property_rcd.c_str());
+
+    if (zigbee_settings_listener_ == nullptr) {
+        ADK_LOG_ERROR("AdkIpc::zbError no registered listener found");
+        return;
+    }
+    zigbee_settings_listener_->zbError(message.connectivity_zigbee_error().status());
+}
+
+void AdkIpc::zbJoinedDevices(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespace_rcd{dbus_args.group};
+    std::string property_rcd{dbus_args.name};
+    ADK_LOG_INFO("AdkIpc::zbJoinedDevices namespace: %s property: %s",
+        namespace_rcd.c_str(), property_rcd.c_str());
+
+    if (zigbee_settings_listener_ == nullptr) {
+        ADK_LOG_ERROR("AdkIpc::zbJoinedDevices no registered listener found");
+        return;
+    }
+    std::vector<ZigbeeDevice> joined_devices;
+    for (const auto& joined_device :
+        message.connectivity_zigbee_device_list().device_list()) {
+        joined_devices.emplace_back(ZigbeeDevice{joined_device.name(),
+            static_cast<int>(joined_device.device_identifier()),
+            joined_device.device_type()});
+    }
+    zigbee_settings_listener_->zbJoinedDevices(joined_devices);
+}
+
+void AdkIpc::zbNetworkFormed(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespace_rcd{dbus_args.group};
+    std::string property_rcd{dbus_args.name};
+    ADK_LOG_INFO("AdkIpc::zbNetworkFormed namespace: %s property: %s",
+        namespace_rcd.c_str(), property_rcd.c_str());
+
+    if (zigbee_settings_listener_ == nullptr) {
+        ADK_LOG_ERROR("AdkIpc::zbNetworkFormed no registered listener found");
+        return;
+    }
+    zigbee_settings_listener_->zbNetworkFormed(message.connectivity_zigbee_network_formed().status());
+}
+
+void AdkIpc::zbNetworkJoined(adk::msg::AdkMessage message) {
+    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
+    std::string namespace_rcd{dbus_args.group};
+    std::string property_rcd{dbus_args.name};
+    ADK_LOG_INFO("AdkIpc::zbNetworkJoined namespace: %s property: %s",
+        namespace_rcd.c_str(), property_rcd.c_str());
+
+    if (zigbee_settings_listener_ == nullptr) {
+        ADK_LOG_ERROR("AdkIpc::zbNetworkJoined no registered listener found");
+        return;
+    }
+    zigbee_settings_listener_->zbNetworkJoined(message.connectivity_zigbee_network_joined().status());
+}
 }  // namespace iotivity_iotsys
 }  // namespace adk

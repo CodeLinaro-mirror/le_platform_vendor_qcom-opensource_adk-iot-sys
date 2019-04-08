@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -35,6 +35,8 @@
 #include "iot/utils/stack.h"
 #include "utils/memory.h"
 
+static constexpr const char kDefaultMemberName[] = "QCS405";
+static constexpr const char kConfigDeviceSettingsDbFilePath[] = "/data/adk.device.db";
 namespace adk {
 namespace iotivity_iotsys {
 
@@ -47,10 +49,20 @@ Controller::~Controller() {
 }
 
 OCStackResult Controller::init() {
-    // TODO(ravee) - Remove the hard-coding
+    std::unique_ptr<adk::config::Config> config =
+        adk::config::Config::Create(kConfigDeviceSettingsDbFilePath);
 
-    std::string platform_id = "00000000-0000-0000-0000-000000000000";
+    device_name_ = kDefaultMemberName;
     std::string manufacturer_name = "QTI";
+    std::string firmware_version = "v1.0";
+    if (config) {
+        config->Read(&device_name_, "device.friendly_name");
+        config->Read(&manufacturer_name, "device.manufacturer_name");
+        config->Read(&firmware_version, "device.firmware_version");
+    }
+
+    // TODO(ravee) - Remove the hard-coding
+    std::string platform_id = "00000000-0000-0000-0000-000000000000";
 
     OCPlatformInfo platform_info{const_cast<char*>(platform_id.c_str()),
         const_cast<char*>(manufacturer_name.c_str()),
@@ -60,7 +72,7 @@ OCStackResult Controller::init() {
         const_cast<char*>(""),
         const_cast<char*>(""),
         const_cast<char*>(""),
-        const_cast<char*>(""),
+        const_cast<char*>(firmware_version.c_str()),
         const_cast<char*>(""),
         const_cast<char*>("")};
     OCStackResult result = OC::OCPlatform::registerPlatformInfo(platform_info);
@@ -109,12 +121,12 @@ OCStackResult Controller::init() {
             std::bind(&Controller::startAVSOnboardingPost, this, _1, _2),
         },
         {
-            nullptr,
-            nullptr,
-            nullptr,
-            nullptr,
-            nullptr,
-            nullptr,
+            std::bind(&Controller::zigbeeGet, this, _1),
+            std::bind(&Controller::enableZbAdapterPost, this, _1, _2),
+            std::bind(&Controller::formZbNetworkPost, this, _1, _2),
+            std::bind(&Controller::joinZbNetworkPost, this, _1, _2),
+            std::bind(&Controller::setZbFriendlyNamePost, this, _1, _2),
+            std::bind(&Controller::startZbJoiningPost, this, _1, _2),
         },
     };
     resource_server_ = std::make_unique<ResourceServer>(cb);
@@ -122,6 +134,7 @@ OCStackResult Controller::init() {
     network_settings_handler_ = std::make_unique<NetworkSettingsHandler>(this);
     bluetooth_settings_handler_ = std::make_unique<BluetoothSettingsHandler>(this);
     voiceui_settings_handler_ = std::make_unique<VoiceUISettingsHandler>(this);
+    zigbee_settings_handler_ = std::make_unique<ZigbeeSettingsHandler>(this);
 
     OC::OCPlatform::startPresence(0);
     return OC_STACK_OK;
@@ -160,6 +173,15 @@ void Controller::notifyVoiceUISettings(const OC::OCRepresentation& rep) {
     OCStackResult result = resource_server_->notifyVoiceUI(rep);
     if (OC_STACK_OK != result) {
         ADK_LOG_ERROR("Controller::notifyVoiceUISettings notify failed result code: %d",
+            static_cast<std::underlying_type<OCStackResult>::type>(result));
+    }
+}
+
+void Controller::notifyZigbeeSettings(const OC::OCRepresentation& rep) {
+    ADK_LOG_INFO("Controller::notifyZigbeeSettings");
+    OCStackResult result = resource_server_->notifyZigbee(rep);
+    if (OC_STACK_OK != result) {
+        ADK_LOG_ERROR("Controller::notifyZigbeeSettings notify failed result code: %d",
             static_cast<std::underlying_type<OCStackResult>::type>(result));
     }
 }
@@ -213,12 +235,10 @@ OCStackResult Controller::setDeviceInfo() {
 
 CrudReturnType Controller::bluetoothGet(const QueryParamsMap& /*qp*/) {
     ADK_LOG_INFO("Controller::bluetoothGet");
-    // TODO(Shravya): Need to send unknown for first request
-    // and actuals for subsequent ones.
-    BluetoothServerAttr attr;
-    attr.setAdapterState(BluetoothServerAttr::AdapterState::kUnknown);
-    attr.setDiscoverable(BluetoothServerAttr::Discoverable::kUnknown);
-    return makeCrudReturn(OC_EH_OK, attr.pack());
+    if (!bluetooth_settings_handler_->getBTSettings()) {
+        return makeCrudReturn(OC_EH_ERROR);
+    }
+    return makeCrudReturn(OC_EH_OK);
 }
 
 CrudReturnType Controller::cancelBtDiscoveryModePost(
@@ -366,5 +386,49 @@ CrudReturnType Controller::startAVSOnboardingPost(
     return makeCrudReturn(voiceui_settings_handler_->startAVSOnboarding());
 }
 
+CrudReturnType Controller::zigbeeGet(
+    const QueryParamsMap& /*qp*/) {
+    ADK_LOG_INFO("Controller::zigbeeGet");
+    if (!zigbee_settings_handler_->getZigbeeSettings()) {
+        return makeCrudReturn(OC_EH_ERROR);
+    }
+    return makeCrudReturn(OC_EH_OK);
+}
+
+CrudReturnType Controller::enableZbAdapterPost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
+    ADK_LOG_INFO("Controller::enableZbAdapterPost");
+    EnableZbAdapterInServerAttr attr;
+    attr.unpack(req_rep);
+    return makeCrudReturn(zigbee_settings_handler_->enable(attr));
+}
+
+CrudReturnType Controller::formZbNetworkPost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
+    ADK_LOG_INFO("Controller::formZbNetworkPost");
+    return makeCrudReturn(zigbee_settings_handler_->formNetwork());
+}
+
+CrudReturnType Controller::joinZbNetworkPost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
+    ADK_LOG_INFO("Controller::joinZbNetworkPost");
+    return makeCrudReturn(zigbee_settings_handler_->joinNetwork());
+}
+
+CrudReturnType Controller::setZbFriendlyNamePost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
+    ADK_LOG_INFO("Controller::setZbFriendlyNamePost");
+    SetZbFriendlyNameInServerAttr attr;
+    attr.unpack(req_rep);
+    return makeCrudReturn(zigbee_settings_handler_->setFriendlyName(attr));
+}
+
+CrudReturnType Controller::startZbJoiningPost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
+    ADK_LOG_INFO("Controller::startZbJoiningPost");
+    TimeoutSecInServerAttr attr;
+    attr.unpack(req_rep);
+    return makeCrudReturn(zigbee_settings_handler_->startJoining(attr));
+}
 }  // namespace iotivity_iotsys
 }  // namespace adk

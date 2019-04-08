@@ -13,4 +13,7 @@ target_sources(${PROJECT_LIBNAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/voiceui_settings_listener.h
     ${CMAKE_CURRENT_SOURCE_DIR}/voiceui_settings_handler.h
     ${CMAKE_CURRENT_SOURCE_DIR}/voiceui_settings_handler.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/zigbee_settings_listener.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/zigbee_settings_handler.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/zigbee_settings_handler.cc
 )

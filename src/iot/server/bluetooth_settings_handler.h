@@ -45,6 +45,7 @@ class BluetoothSettingsHandler : public BluetoothSettingsListener {
     explicit BluetoothSettingsHandler(Controller* controller);
     ~BluetoothSettingsHandler() override = default;
 
+    bool getBTSettings();
     OCEntityHandlerResult enable(EnableBtAdapterInServerAttr attr);
     OCEntityHandlerResult startScan();
     OCEntityHandlerResult stopScan();
