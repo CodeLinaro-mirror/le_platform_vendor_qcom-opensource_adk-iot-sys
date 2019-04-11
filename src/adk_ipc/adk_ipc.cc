@@ -42,9 +42,13 @@ AdkIpc::AdkIpc()
     : message_service_(kIPCName) {
 }
 
+AdkIpc* AdkIpc::instance_ = nullptr;
+
 AdkIpc* AdkIpc::getInstance() {
-    static AdkIpc instance;
-    return &instance;
+    if (instance_ == nullptr) {
+        instance_ = new AdkIpc();
+    }
+    return instance_;
 }
 
 bool AdkIpc::Start() {
