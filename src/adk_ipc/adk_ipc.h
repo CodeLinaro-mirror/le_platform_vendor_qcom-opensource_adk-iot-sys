@@ -135,6 +135,8 @@ class AdkIpc {
     void zbNetworkJoined(adk::msg::AdkMessage message);
     void zbError(adk::msg::AdkMessage message);
 
+ private:
+    static AdkIpc* instance_;
     // listeners
     BluetoothSettingsListener* bt_settings_listener_;
     NetworkSettingsListener* network_settings_listener_;
