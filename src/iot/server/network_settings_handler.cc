@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -35,14 +35,16 @@
 #include <sys/ioctl.h>
 
 #include "adk/log.h"
+#include "adk_ipc/adk_ipc.h"
 #include "iot/server/controller.h"
 
 namespace adk {
 namespace iotivity_iotsys {
 
 NetworkSettingsHandler::NetworkSettingsHandler(Controller* controller)
-    : controller_(controller) {
+    : adk_ipc_(AdkIpc::getInstance()), controller_(controller) {
     ADK_LOG_INFO("NetworkSettingsHandler::NetworkSettingsHandler");
+    adk_ipc_->registerNetworkSettingsListener(this);
 }
 
 void NetworkSettingsHandler::getNetworkSettings(

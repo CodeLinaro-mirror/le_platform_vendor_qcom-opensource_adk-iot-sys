@@ -138,11 +138,11 @@ class AdkIpc {
  private:
     static AdkIpc* instance_;
     // listeners
-    BluetoothSettingsListener* bt_settings_listener_;
-    NetworkSettingsListener* network_settings_listener_;
-    VoiceUISettingsListener* voiceui_settings_listener_;
-    SystemSettingsListener* system_settings_listener_;
-    ZigbeeSettingsListener* zigbee_settings_listener_;
+    BluetoothSettingsListener* bt_settings_listener_ = nullptr;
+    NetworkSettingsListener* network_settings_listener_ = nullptr;
+    VoiceUISettingsListener* voiceui_settings_listener_ = nullptr;
+    SystemSettingsListener* system_settings_listener_ = nullptr;
+    ZigbeeSettingsListener* zigbee_settings_listener_ = nullptr;
 
     adk::msg::AdkMessageService message_service_;
 };
