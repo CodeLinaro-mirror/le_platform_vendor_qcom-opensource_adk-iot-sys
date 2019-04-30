@@ -106,7 +106,6 @@ class AdkIpc {
 
     // ipc signal listeners, each property has a listener
     void wifiConnected(adk::msg::AdkMessage message);
-    void wifiDisconnected(adk::msg::AdkMessage message);
 
     void btAdapterEnabled(adk::msg::AdkMessage message);
     void btAdapterDisabled(adk::msg::AdkMessage message);
