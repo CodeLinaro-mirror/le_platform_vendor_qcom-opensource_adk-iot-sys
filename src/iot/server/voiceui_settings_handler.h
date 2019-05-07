@@ -34,8 +34,6 @@
 
 #include <memory>
 
-#include <adk/config/config.h>
-
 #include "iot/autogen/resource_attributes_server.h"
 
 namespace adk {
@@ -63,7 +61,6 @@ class VoiceUISettingsHandler : public VoiceUISettingsListener {
     std::vector<VoiceUIClientServerAttr> getVoiceUIClients();
 
  private:
-    std::unique_ptr<adk::config::Config> config_;
     AdkIpc* adk_ipc_;
     Controller* controller_;
 };

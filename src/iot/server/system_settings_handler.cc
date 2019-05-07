@@ -29,56 +29,55 @@
 
 #include "iot/server/system_settings_handler.h"
 
+#include <adk/config/config.h>
+
 #include "adk/log.h"
 #include "adk_ipc/adk_ipc.h"
 #include "iot/server/controller.h"
+#include "iot/utils/config-keys.h"
 
 namespace adk {
 namespace iotivity_iotsys {
-
-#if defined(DEVICE_CONFIG_FILENAME)
-const char kConfigSettingsDatabaseFilePath[] = DEVICE_CONFIG_FILENAME;
-#else
-const char kConfigSettingsDatabaseFilePath[] = "/data/adk.device.db";
-#endif
 
 const int kSystemSettingsDummyNumber = 100;
 
 SystemSettingsHandler::SystemSettingsHandler(Controller* controller)
     : adk_ipc_(AdkIpc::getInstance()), controller_(controller) {
-    config_ = adk::config::Config::Create(kConfigSettingsDatabaseFilePath);
     ADK_LOG_INFO("SystemSettingsHandler::SystemSettingsHandler");
-    if (!config_) {
-        ADK_LOG_ERROR(
-            "SystemSettingsHandler: Failed to initialize the SystemSettings config "
-            "database: %s",
-            kConfigSettingsDatabaseFilePath);
-    }
 }
 
 std::tuple<OCEntityHandlerResult, OCRepresentation>
 SystemSettingsHandler::getSystemSettings() {
     ADK_LOG_INFO("SystemSettingsHandler::getSystemSettings");
 
+    OCRepresentation rep = {};
+    std::unique_ptr<adk::config::Config> config =
+        adk::config::Config::Create(DEVICE_CONFIG_FILENAME);
+    if (!config) {
+        ADK_LOG_ERROR("SystemSettingsHandler:getSystemSettings"
+            "Failed to initialize the SystemSettings config database: %s",
+            DEVICE_CONFIG_FILENAME);
+        return std::make_tuple(OC_EH_ERROR, rep);
+    }
+
     SystemServerAttr attr;
-    OCRepresentation rep;
     std::string device_friendly_name;
-    if (config_->Read(&device_friendly_name, "device.friendly_name")) {
+    if (config->Read(&device_friendly_name, adk::device::keys::kDeviceFriendlyName)) {
         attr.setDeviceFriendlyName(device_friendly_name);
     }
 
     std::string firmware_version;
-    if (config_->Read(&firmware_version, "device.firmware_version")) {
+    if (config->Read(&firmware_version, adk::device::keys::kFirmwareVersion)) {
         attr.setFirmwareVersion(firmware_version);
     }
 
     std::string manufacturer;
-    if (config_->Read(&manufacturer, "device.manufacturer_name")) {
+    if (config->Read(&manufacturer, adk::device::keys::kManufacturerName)) {
         attr.setManufacturer(manufacturer);
     }
 
     std::string model_name;
-    if (config_->Read(&model_name, "device.model")) {
+    if (config->Read(&model_name, adk::device::keys::kModel)) {
         attr.setModel(model_name);
     }
 
@@ -104,7 +103,17 @@ OCEntityHandlerResult SystemSettingsHandler::postSystemSettings(SystemServerAttr
         ADK_LOG_ERROR("INVALID REQUEST");
         return OC_EH_BAD_REQ;
     }
-    if (!config_->Write(device_friendly_name, "device.friendly_name")) {
+
+    std::unique_ptr<adk::config::Config> config =
+        adk::config::Config::Create(DEVICE_CONFIG_FILENAME);
+    if (!config) {
+        ADK_LOG_ERROR("SystemSettingsHandler::postSystemSettings"
+            "Failed to initialize the SystemSettings config database: %s",
+            DEVICE_CONFIG_FILENAME);
+        return OC_EH_ERROR;
+    }
+
+    if (!config->Write(device_friendly_name, adk::device::keys::kDeviceFriendlyName)) {
         ADK_LOG_ERROR(
             "SystemSettingsHandler::postSystemSettings device_friendly_name- "
             "Error Writing Database");

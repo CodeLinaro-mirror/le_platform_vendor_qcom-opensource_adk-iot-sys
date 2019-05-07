@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -32,8 +32,6 @@
 
 #include "iot/server/system_settings_listener.h"
 
-#include <adk/config/config.h>
-
 #include "iot/autogen/resource_attributes_server.h"
 
 namespace adk {
@@ -53,7 +51,6 @@ class SystemSettingsHandler : public SystemSettingsListener {
     OCEntityHandlerResult restart();
 
  private:
-    std::unique_ptr<adk::config::Config> config_;
     AdkIpc* adk_ipc_;
     Controller* controller_;
 };

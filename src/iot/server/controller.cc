@@ -30,6 +30,7 @@
 #include "iot/server/controller.h"
 
 #include <OCPlatform.h>
+#include <adk/config/config.h>
 
 #include "adk/log.h"
 #include "iot/utils/stack.h"
