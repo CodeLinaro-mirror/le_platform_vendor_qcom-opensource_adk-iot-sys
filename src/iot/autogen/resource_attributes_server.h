@@ -520,6 +520,31 @@ class BluetoothServerAttr {
     BtSignalServerAttr signal_;
 };
 
+class ClientInServerAttr {
+ public:
+    std::string getClient() const {
+        return client_;
+    }
+
+    void setClient(std::string client) {
+        client_ = std::move(client);
+        packed_attributes_.emplace(kClient);
+    }
+
+    std::unordered_set<std::string> unpackedAttributes() {
+        return unpacked_attributes_;
+    }
+
+    OCRepresentation pack() const;
+    void unpack(const OCRepresentation& rep);
+
+ private:
+    std::unordered_set<std::string> packed_attributes_;
+    std::unordered_set<std::string> unpacked_attributes_;
+
+    std::string client_;
+};
+
 class EnableBtAdapterInServerAttr {
  public:
     bool getAdapterState() const {

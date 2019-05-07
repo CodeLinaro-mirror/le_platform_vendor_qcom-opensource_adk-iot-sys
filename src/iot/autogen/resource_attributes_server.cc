@@ -413,6 +413,23 @@ void BluetoothServerAttr::unpack(const OCRepresentation& rep) {
     }
 }
 
+OCRepresentation ClientInServerAttr::pack() const {
+    OCRepresentation rep;
+
+    if (packed_attributes_.find(kClient) != packed_attributes_.end()) {
+        rep[kClient] = client_;
+    }
+    return rep;
+}
+
+void ClientInServerAttr::unpack(const OCRepresentation& rep) {
+    unpacked_attributes_.clear();
+    if (rep.hasAttribute(kClient)) {
+        unpacked_attributes_.emplace(kClient);
+        client_ = rep[kClient];
+    }
+}
+
 OCRepresentation EnableBtAdapterInServerAttr::pack() const {
     OCRepresentation rep;
 

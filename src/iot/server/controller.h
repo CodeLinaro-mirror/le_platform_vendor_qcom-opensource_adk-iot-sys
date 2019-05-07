@@ -119,6 +119,8 @@ class Controller {
         const QueryParamsMap& qp, const OCRepresentation& req_rep);
     CrudReturnType startAVSOnboardingPost(
         const QueryParamsMap& qp, const OCRepresentation& req_rep);
+    CrudReturnType deleteCredentialPost(
+        const QueryParamsMap& qp, const OCRepresentation& req_rep);
 
     // Zigbee Settings
     CrudReturnType zigbeeGet(

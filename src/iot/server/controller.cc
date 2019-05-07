@@ -118,6 +118,7 @@ OCStackResult Controller::init() {
         {
             std::bind(&Controller::voiceUIGet, this, _1),
             std::bind(&Controller::voiceUIPost, this, _1, _2),
+            std::bind(&Controller::deleteCredentialPost, this, _1, _2),
             std::bind(&Controller::enableVoiceUIClientPost, this, _1, _2),
             std::bind(&Controller::startAVSOnboardingPost, this, _1, _2),
         },
@@ -364,6 +365,14 @@ CrudReturnType Controller::startAVSOnboardingPost(
     const QueryParamsMap& /*qp*/, const OCRepresentation& /*req_rep*/) {
     ADK_LOG_INFO("Controller::startAVSOnboardingPost");
     return makeCrudReturn(voiceui_settings_handler_->startAVSOnboarding());
+}
+
+CrudReturnType Controller::deleteCredentialPost(
+    const QueryParamsMap& /*qp*/, const OCRepresentation& req_rep) {
+    ADK_LOG_INFO("Controller::deleteCredentialPost");
+    ClientInServerAttr attr;
+    attr.unpack(req_rep);
+    return makeCrudReturn(voiceui_settings_handler_->deleteCredential(attr));
 }
 
 CrudReturnType Controller::zigbeeGet(
