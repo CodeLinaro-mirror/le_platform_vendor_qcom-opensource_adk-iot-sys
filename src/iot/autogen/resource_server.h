@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -82,11 +82,11 @@ class ResourceServer {
  public:
     explicit ResourceServer(const ResourceServerCallbacks& cb);
 
-    OCStackResult notifyBluetooth(const OC::OCRepresentation& rep);
-    OCStackResult notifyNetwork(const OC::OCRepresentation& rep);
-    OCStackResult notifySystem(const OC::OCRepresentation& rep);
-    OCStackResult notifyVoiceUI(const OC::OCRepresentation& rep);
-    OCStackResult notifyZigbee(const OC::OCRepresentation& rep);
+    void notifyBluetooth(const OC::OCRepresentation& rep);
+    void notifyNetwork(const OC::OCRepresentation& rep);
+    void notifySystem(const OC::OCRepresentation& rep);
+    void notifyVoiceUI(const OC::OCRepresentation& rep);
+    void notifyZigbee(const OC::OCRepresentation& rep);
 
  private:
     std::unique_ptr<BaseResourceServer> bluetooth_res_server_;

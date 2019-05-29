@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -26,6 +26,7 @@
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
 #include <OCApi.h>
 
 #include "iot/autogen/resource_attr_strings.h"
@@ -251,20 +252,20 @@ ResourceServer::ResourceServer(const ResourceServerCallbacks& cb) {
         OC_RES_PROP_NONE);
 }
 
-OCStackResult ResourceServer::notifyBluetooth(const OC::OCRepresentation& rep) {
-    return bluetooth_res_server_->notify(rep);
+void ResourceServer::notifyBluetooth(const OC::OCRepresentation& rep) {
+    bluetooth_res_server_->addNotifyQueue(rep);
 }
-OCStackResult ResourceServer::notifyNetwork(const OC::OCRepresentation& rep) {
-    return network_res_server_->notify(rep);
+void ResourceServer::notifyNetwork(const OC::OCRepresentation& rep) {
+    network_res_server_->addNotifyQueue(rep);
 }
-OCStackResult ResourceServer::notifySystem(const OC::OCRepresentation& rep) {
-    return system_res_server_->notify(rep);
+void ResourceServer::notifySystem(const OC::OCRepresentation& rep) {
+    system_res_server_->addNotifyQueue(rep);
 }
-OCStackResult ResourceServer::notifyVoiceUI(const OC::OCRepresentation& rep) {
-    return voice_ui_res_server_->notify(rep);
+void ResourceServer::notifyVoiceUI(const OC::OCRepresentation& rep) {
+    voice_ui_res_server_->addNotifyQueue(rep);
 }
-OCStackResult ResourceServer::notifyZigbee(const OC::OCRepresentation& rep) {
-    return zigbee_res_server_->notify(rep);
+void ResourceServer::notifyZigbee(const OC::OCRepresentation& rep) {
+    zigbee_res_server_->addNotifyQueue(rep);
 }
 
 }  // namespace iotivity_iotsys
