@@ -83,17 +83,6 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     std::vector<std::string> avs_locale_list{"en-US", "en-GB", "de-DE", "en-IN", "en-CA", "ja-JP", "en-AU", "fr-FR"};
     attr.setAVSLocaleList(avs_locale_list);
 
-    // TODO(Shravya): Enable this when config supports reading an enum and remove the lists hard coding
-    /*
-    std::string avs_locales;
-    if (!config_->Read(&avs_locales, "voiceui.avs.locale.list")) {
-        ADK_LOG_ERROR("VoiceUISettingsHandler::getVoiceUISettings AVSLocaleList - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    avs_locale_list = split(avs_locales, ',');
-    */
-    attr.setAVSLocaleList(avs_locale_list);
-
     std::string avs_locale;
     if (config_->Read(&avs_locale, "voiceui.avs.locale")) {
         attr.setAVSLocale(avs_locale);
