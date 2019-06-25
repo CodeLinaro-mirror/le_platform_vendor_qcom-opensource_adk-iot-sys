@@ -84,7 +84,7 @@ class BaseResourceServer {
     std::mutex notif_mutex_;
     std::queue<OCRepresentation> notif_rep_queue_;
 
-    bool request_running_;
+    bool request_running_ = false;
     GetCb get_cb_;
     PostCb post_cb_;
 };
