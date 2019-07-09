@@ -44,31 +44,16 @@ class Controller;
 
 class NetworkSettingsHandler : public NetworkSettingsListener {
  public:
-    struct AccessPoint {
-        std::string ssid;
-        int32_t rssi;
-    };
-
- public:
     explicit NetworkSettingsHandler(Controller* controller);
     ~NetworkSettingsHandler() override = default;
 
-    std::tuple<OCEntityHandlerResult, OCRepresentation> getNetworkSettings();
+    bool getNetworkStateInfo();
 
-    void wifiConnected(std::string ssid, int32_t rssi) override;
-
- private:
-    void getSSIDAndRSSI(const std::string& iface);
-    std::string getMACAddress(const std::string& iface);
-
-    // the tuple is made for ethernet and wifi interface server attrs respectively
-    std::tuple<NetworkInterfaceServerAttr, NetworkInterfaceServerAttr, OCEntityHandlerResult>
-    getNetworkInfo();
+    void networkStateInfo(NetworkInfoReceived info) override;
 
  private:
     AdkIpc* adk_ipc_;
     Controller* controller_;
-    AccessPoint access_point_;
 };
 
 }  // namespace iotivity_iotsys

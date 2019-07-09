@@ -32,13 +32,26 @@
 
 #include "iot/autogen/resource_attributes_server.h"
 
+struct NetworkInfoReceived {
+    bool received_connectivity;
+    std::string connectivity;
+    bool received_ssid;
+    std::string ssid;
+    bool received_rssi;
+    int32_t rssi;
+    bool received_ip_address;
+    std::string ip_address;
+    bool received_mac_address;
+    std::string mac_address;
+};
+
 namespace adk {
 namespace iotivity_iotsys {
 
 class NetworkSettingsListener {
  public:
     virtual ~NetworkSettingsListener() = default;
-    virtual void wifiConnected(std::string, int32_t) = 0;
+    virtual void networkStateInfo(NetworkInfoReceived info) = 0;
 };
 
 }  // namespace iotivity_iotsys

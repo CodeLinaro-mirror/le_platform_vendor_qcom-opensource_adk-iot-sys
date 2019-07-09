@@ -308,10 +308,10 @@ CrudReturnType Controller::unpairBtDevicePost(
 
 CrudReturnType Controller::networkGet(const QueryParamsMap& /*qp*/) {
     ADK_LOG_INFO("Controller::networkGet");
-    OCEntityHandlerResult result = OC_EH_OK;
-    OCRepresentation rep;
-    std::tie(result, rep) = network_settings_handler_->getNetworkSettings();
-    return makeCrudReturn(result, rep);
+    if (!network_settings_handler_->getNetworkStateInfo()) {
+        return makeCrudReturn(OC_EH_ERROR);
+    }
+    return makeCrudReturn(OC_EH_OK);
 }
 
 CrudReturnType Controller::systemGet(const QueryParamsMap& /*qp*/) {

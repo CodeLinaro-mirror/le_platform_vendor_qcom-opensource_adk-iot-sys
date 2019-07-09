@@ -58,8 +58,8 @@ bool AdkIpc::Start() {
 
     using std::placeholders::_1;
     message_service_.Subscribe(
-        adk::msg::AdkMessage::kConnectivityWifiConnected,
-        std::bind(&AdkIpc::wifiConnected, this, _1));
+        adk::msg::AdkMessage::kConnectivityNetworkInfo,
+        std::bind(&AdkIpc::networkStateInfo, this, _1));
 
     message_service_.Subscribe(
         adk::msg::AdkMessage::kConnectivityBtEnabled,
@@ -319,6 +319,17 @@ bool AdkIpc::setSelectedNLUProvider(const std::string& nlu_provider) {
     return true;
 }
 
+bool AdkIpc::getNetworkStateInfo() {
+    ADK_LOG_INFO("AdkIpc::getNetworkStateInfo");
+    adk::msg::AdkMessage message;
+    message.mutable_connectivity_get_network_info();
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::getNetworkStateInfo failed to send the ipc signal");
+        return false;
+    }
+    return true;
+}
+
 bool AdkIpc::enableBt(bool enable) {
     ADK_LOG_INFO("AdkIpc::enableBt");
     adk::msg::AdkMessage message;
@@ -555,22 +566,62 @@ bool AdkIpc::getZbDeviceList() {
     return true;
 }
 
-void AdkIpc::wifiConnected(adk::msg::AdkMessage message) {
+void AdkIpc::networkStateInfo(adk::msg::AdkMessage message) {
     auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
     std::string namespace_rcd{dbus_args.group};
     std::string property_rcd{dbus_args.name};
 
-    ADK_LOG_INFO("AdkIpc::wifiConnected namespace: %s property: %s",
+    ADK_LOG_INFO("AdkIpc::networkStateInfo namespace: %s property: %s",
         namespace_rcd.c_str(), property_rcd.c_str());
     if (network_settings_listener_ == nullptr) {
-        ADK_LOG_ERROR("AdkIpc::wifiConnected no registered listener found");
+        ADK_LOG_ERROR("AdkIpc::networkStateInfo no registered listener found");
         return;
     }
-    // wifi connected response does not contain rssi value
-    std::string ssid{message.connectivity_wifi_connected().ssid()};
-    // TODO(Shravya): Read the rssi value from Connectivity manager when
-    // it is made available
-    network_settings_listener_->wifiConnected(ssid, 0);
+
+    NetworkInfoReceived info;
+
+    if (message.connectivity_network_info().has_home_connection()) {
+
+        //Fill the fields related to "connectivity" in the "info" structure
+        info.received_connectivity =
+            message.connectivity_network_info().home_connection().has_connectivity();
+        if (info.received_connectivity) {
+            info.connectivity =
+                message.connectivity_network_info().home_connection().connectivity();
+        }
+
+        //Fill the fields related to "ssid" in the "info" structure
+        info.received_ssid =
+            message.connectivity_network_info().home_connection().has_ssid();
+        if (info.received_ssid) {
+            info.ssid = message.connectivity_network_info().home_connection().ssid();
+        }
+
+        //Fill the fields related to "rssi" in the "info" structure
+        info.received_rssi =
+            message.connectivity_network_info().home_connection().has_rssi();
+        if (info.received_rssi) {
+            info.rssi = message.connectivity_network_info().home_connection().rssi();
+        }
+
+        //Fill the fields related to "ip_address" in the "info" structure
+        info.received_ip_address =
+            message.connectivity_network_info().home_connection().has_ip_address();
+        if (info.received_ip_address) {
+            info.ip_address = message.connectivity_network_info().home_connection().ip_address();
+        }
+
+        //Fill the fields related to "mac_address" in the "info" structure
+        info.received_mac_address =
+            message.connectivity_network_info().home_connection().has_mac_address();
+        if (info.received_mac_address) {
+            info.mac_address = message.connectivity_network_info().home_connection().mac_address();
+        }
+
+        network_settings_listener_->networkStateInfo(info);
+    }
+    else
+        ADK_LOG_INFO("AdkIpc::networkStateInfo NetworkInfo has no home_connection");
 }
 
 void AdkIpc::btAdapterEnabled(adk::msg::AdkMessage message) {
