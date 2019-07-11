@@ -29,31 +29,21 @@
 
 #include "iot/server/voiceui_settings_handler.h"
 
+#include <adk/config/config.h>
 #include <sstream>
 
 #include "adk/log.h"
 #include "adk_ipc/adk_ipc.h"
 #include "iot/server/controller.h"
 #include "iot/utils/helper.h"
+#include "iot/utils/config-keys.h"
 
 namespace adk {
 namespace iotivity_iotsys {
 
-#if defined(VOICEUI_CONFIG_FILENAME)
-const char kConfigSettingsDatabaseFilePath[] = VOICEUI_CONFIG_FILENAME;
-#else
-const char kConfigSettingsDatabaseFilePath[] = "/data/adk.voiceui.db";
-#endif
-
 VoiceUISettingsHandler::VoiceUISettingsHandler(Controller* controller)
     : adk_ipc_(AdkIpc::getInstance()), controller_(controller) {
-    config_ = adk::config::Config::Create(kConfigSettingsDatabaseFilePath);
     ADK_LOG_INFO("VoiceUISettingsHandler::VoiceUISettingsHandler");
-    if (!config_) {
-        ADK_LOG_ERROR(
-            "VoiceUISettingsHandler: Failed to initialize the VoiceUI config database: %s",
-            kConfigSettingsDatabaseFilePath);
-    }
     adk_ipc_->registerVoiceUISettingsListener(this);
 }
 
@@ -61,11 +51,20 @@ std::tuple<OCEntityHandlerResult, OCRepresentation>
 VoiceUISettingsHandler::getVoiceUISettings() {
     ADK_LOG_INFO("VoiceUISettingsHandler::getVoiceUISettings");
 
+    OCRepresentation rep = {};
+    std::unique_ptr<adk::config::Config> config =
+        adk::config::Config::Create(VOICEUI_CONFIG_FILENAME);
+    if (!config) {
+        ADK_LOG_ERROR("VoiceUISettingsHandler::getVoiceUISettings"
+            "Failed to initialize the VoiceUI config database: %s",
+            VOICEUI_CONFIG_FILENAME);
+        return std::make_tuple(OC_EH_ERROR, rep);
+    }
+
     VoiceUIServerAttr attr;
-    OCRepresentation rep;
 
     bool enable_voiceui;
-    if (config_->Read(&enable_voiceui, "voiceui.ffv.status.enabled")) {
+    if (config->Read(&enable_voiceui, voiceUIFramework::voiceUIUtils::Keys::k_framework_status_)) {
         attr.setEnableVoiceUI(enable_voiceui);
     }
 
@@ -75,7 +74,7 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     }
 
     std::string default_voice_ui_client;
-    if (config_->Read(&default_voice_ui_client, "voiceui.ffv.default.client")) {
+    if (config->Read(&default_voice_ui_client, voiceUIFramework::voiceUIUtils::Keys::k_framework_default_client_)) {
         attr.setDefaultVoiceUIClient(default_voice_ui_client);
     }
 
@@ -84,65 +83,19 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     attr.setAVSLocaleList(avs_locale_list);
 
     std::string avs_locale;
-    if (config_->Read(&avs_locale, "voiceui.avs.locale")) {
+    if (config->Read(&avs_locale, voiceUIFramework::voiceUIUtils::Keys::k_avs_locale_)) {
         attr.setAVSLocale(avs_locale);
     }
 
     std::string avs_credential_file;
-    if (config_->Read(&avs_credential_file, "voiceui.avs.credentialfile")) {
+    if (config->Read(&avs_credential_file, voiceUIFramework::voiceUIUtils::Keys::k_avs_credential_file_)) {
         attr.setAVSCredentialFile(avs_credential_file);
     }
 
     bool avs_onboarded;
-    if (config_->Read(&avs_onboarded, "voiceui.avs.onboarded")) {
+    if (config->Read(&avs_onboarded, voiceUIFramework::voiceUIUtils::Keys::k_avs_onboarded_)) {
         attr.setAVSOnboarded(avs_onboarded);
     }
-
-    // TODO(Shravya): Enable this when relevant modular fields are available
-    /*
-    std::vector<std::string> modular_client_languages;
-    std::string mc_languages;
-    if (!config_->Read(&mc_languages, "voiceui.modular.language.list")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings ModularClientLanguages - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    modular_client_languages = split(mc_languages, ',');
-    attr.setModularClientLanguages(modular_client_languages);
-
-    std::string selected_modular_client_language;
-    if (!config_->Read(&selected_modular_client_language, "voiceui.modular.language.selected")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings SelectedModularClientLanguage - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    attr.setSelectedModularClientLanguage(selected_modular_client_language);
-
-    std::vector<std::string> asr_providers;
-    std::string asr_providers_list;
-    if (!config_->Read(&asr_providers_list, "voiceui.modular.asrprovider.list")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings ASRProviderList - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    asr_providers = split(asr_providers_list, ',');
-    attr.setASRProviders(asr_providers);
-
-    std::vector<std::string> nlu_providers;
-    std::string nlu_providers_list;
-    if (!config_->Read(&nlu_providers_list, "voiceui.modular.nluprovider.list")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings NLUProviderList - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    nlu_providers = split(nlu_providers_list, ',');
-    attr.setNLUProviders(nlu_providers);
-
-    std::vector<std::string> tts_providers;
-    std::string tts_providers_list;
-    if (!config_->Read(&tts_providers_list, "voiceui.modular.ttsprovider.list")) {
-        ADK_LOG_ERROR("VoiceUIConfig::getVoiceUISettings TTSProviderList - Error Reading Database");
-        return std::make_tuple(OC_EH_ERROR, rep);
-    }
-    tts_providers = split(tts_providers_list, ',');
-    attr.setTTSProviders(tts_providers);
-    */
 
     // TODO(Shravya): Remove this hardcoding when config read for enum is available
     std::vector<std::string> asr_providers{"none", "QTI Local ASR"};
@@ -155,17 +108,17 @@ VoiceUISettingsHandler::getVoiceUISettings() {
     attr.setTTSProviders(tts_providers);
 
     std::string selected_asr_provider;
-    if (config_->Read(&selected_asr_provider, "voiceui.modular.asrprovider.selected")) {
+    if (config->Read(&selected_asr_provider, voiceUIFramework::voiceUIUtils::Keys::k_modular_asr_selected_ )) {
         attr.setSelectedASRProvider(selected_asr_provider);
     }
 
     std::string selected_nlu_provider;
-    if (config_->Read(&selected_nlu_provider, "voiceui.modular.nluprovider.selected")) {
+    if (config->Read(&selected_nlu_provider, voiceUIFramework::voiceUIUtils::Keys::k_modular_nlu_selected_ )) {
         attr.setSelectedNLUProvider(selected_nlu_provider);
     }
 
     std::string selected_tts_provider;
-    if (config_->Read(&selected_tts_provider, "voiceui.modular.ttsprovider.selected")) {
+    if (config->Read(&selected_tts_provider, voiceUIFramework::voiceUIUtils::Keys::k_modular_tts_selected_)) {
         attr.setSelectedTTSProvider(selected_tts_provider);
     }
     return std::make_tuple(OC_EH_OK, attr.pack());
@@ -174,31 +127,43 @@ VoiceUISettingsHandler::getVoiceUISettings() {
 std::vector<VoiceUIClientServerAttr> VoiceUISettingsHandler::getVoiceUIClients() {
     ADK_LOG_INFO("VoiceUISettingsHandler::getVoiceUIClients");
 
+    std::unique_ptr<adk::config::Config> config =
+        adk::config::Config::Create(VOICEUI_CONFIG_FILENAME);
+    if (!config) {
+        ADK_LOG_ERROR(
+            "VoiceUISettingsHandler::getVoiceUIClients"
+            "Failed to initialize the VoiceUI config database: %s",
+            VOICEUI_CONFIG_FILENAME);
+        return {};
+    }
+
     std::vector<VoiceUIClientServerAttr> voiceui_clients;
     VoiceUIClientServerAttr client_attr;
 
     // TODO(Shravya): Remove the hardcoding when config read for enum is available
     bool enable_client = false;
     // check AVS support
-    if (config_->Read(&enable_client, "voiceui.avs.enabled")) {
+    if (config->Read(&enable_client, voiceUIFramework::voiceUIUtils::Keys::k_avs_status_)) {
         if (enable_client) {
             client_attr.setName("AVS");
             client_attr.setVersion("1.10");
             bool wakeword_status;
-            if (config_->Read(&wakeword_status, "voiceui.avs.wakeword")) {
+            if (config->Read(&wakeword_status, voiceUIFramework::voiceUIUtils::Keys::k_avs_wakeword_status_)) {
                 client_attr.setWakewordStatus(wakeword_status);
             }
             voiceui_clients.emplace_back(client_attr);
-            enable_client = false;
         }
     }
+
+    // TODO(Shravya): Enable this when the keys are available for these clients
+    /*
     // check GVA support
-    if (config_->Read(&enable_client, "voiceui.gva.enabled")) {
+    if (config->Read(&enable_client, voiceUIFramework::voiceUIUtils::Keys::k_gva_status_)) {
         if (enable_client) {
             client_attr.setName("GVA");
             client_attr.setVersion("0.1");
             bool wakeword_status;
-            if (config_->Read(&wakeword_status, "voiceui.gva.wakeword")) {
+            if (config->Read(&wakeword_status, voiceUIFramework::voiceUIUtils::Keys::k_gva_wakeword_status_)) {
                 client_attr.setWakewordStatus(wakeword_status);
             }
             voiceui_clients.emplace_back(client_attr);
@@ -206,25 +171,26 @@ std::vector<VoiceUIClientServerAttr> VoiceUISettingsHandler::getVoiceUIClients()
         }
     }
     // check cortana support
-    if (config_->Read(&enable_client, "voiceui.cortana.enabled")) {
+    if (config->Read(&enable_client, voiceUIFramework::voiceUIUtils::Keys::k_cortana_status_)) {
         if (enable_client) {
             client_attr.setName("CORTANA");
             client_attr.setVersion("3.0");
             bool wakeword_status;
-            if (config_->Read(&wakeword_status, "voiceui.cortana.wakeword")) {
+            if (config->Read(&wakeword_status, voiceUIFramework::voiceUIUtils::Keys::k_cortana_wakeword_status_) {
                 client_attr.setWakewordStatus(wakeword_status);
             }
             voiceui_clients.emplace_back(client_attr);
             enable_client = false;
         }
     }
+    */
     // check modular client support
-    if (config_->Read(&enable_client, "voiceui.modular.enabled")) {
+    if (config->Read(&enable_client, voiceUIFramework::voiceUIUtils::Keys::k_modular_status_)) {
         if (enable_client) {
             client_attr.setName("MODULAR");
             client_attr.setVersion("1.0");
             bool wakeword_status;
-            if (config_->Read(&wakeword_status, "voiceui.modular.wakeword")) {
+            if (config->Read(&wakeword_status, voiceUIFramework::voiceUIUtils::Keys::k_modular_wakeword_status_)) {
                 client_attr.setWakewordStatus(wakeword_status);
             }
             voiceui_clients.emplace_back(client_attr);
