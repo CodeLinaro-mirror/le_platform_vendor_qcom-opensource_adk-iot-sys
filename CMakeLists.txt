@@ -10,6 +10,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(GNUInstallDirs)
 
+set(DEVICE_CONFIG_FILENAME "./adk.device.db" CACHE STRING "Device config database")
+set(VOICEUI_CONFIG_FILENAME "./adk.voiceui.db" CACHE STRING "voice ui config database")
+
 # !! Thread detection must be done before adding the asan parameters.
 # pthread detection doesn't work correctly with "-fsanitize=address" because
 # libasan provides its own (but incomplete) pthread implementation (GCC 5.4.0
@@ -31,6 +34,10 @@ if (NOT ADK_CONFIG_INCLUDE)
 endif()
 
 add_compile_options(-Wall -Wextra)
+add_definitions(
+    -DDEVICE_CONFIG_FILENAME="${DEVICE_CONFIG_FILENAME}"
+    -DVOICEUI_CONFIG_FILENAME="${VOICEUI_CONFIG_FILENAME}"
+)
 
 option(ENABLE_CODE_COVERAGE "Enable code coverage" OFF)
 if (ENABLE_CODE_COVERAGE)
@@ -45,7 +52,6 @@ if (ENABLE_ASAN)
 endif()
 
 link_libraries("-Wl,--as-needed")
-
 
 # Create extra variables for convience to distinguish between the "object
 # library" and the executable

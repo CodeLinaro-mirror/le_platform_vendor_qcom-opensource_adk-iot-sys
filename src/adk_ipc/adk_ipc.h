@@ -106,7 +106,6 @@ class AdkIpc {
 
     // ipc signal listeners, each property has a listener
     void wifiConnected(adk::msg::AdkMessage message);
-    void wifiDisconnected(adk::msg::AdkMessage message);
 
     void btAdapterEnabled(adk::msg::AdkMessage message);
     void btAdapterDisabled(adk::msg::AdkMessage message);
@@ -135,12 +134,14 @@ class AdkIpc {
     void zbNetworkJoined(adk::msg::AdkMessage message);
     void zbError(adk::msg::AdkMessage message);
 
+ private:
+    static AdkIpc* instance_;
     // listeners
-    BluetoothSettingsListener* bt_settings_listener_;
-    NetworkSettingsListener* network_settings_listener_;
-    VoiceUISettingsListener* voiceui_settings_listener_;
-    SystemSettingsListener* system_settings_listener_;
-    ZigbeeSettingsListener* zigbee_settings_listener_;
+    BluetoothSettingsListener* bt_settings_listener_ = nullptr;
+    NetworkSettingsListener* network_settings_listener_ = nullptr;
+    VoiceUISettingsListener* voiceui_settings_listener_ = nullptr;
+    SystemSettingsListener* system_settings_listener_ = nullptr;
+    ZigbeeSettingsListener* zigbee_settings_listener_ = nullptr;
 
     adk::msg::AdkMessageService message_service_;
 };

@@ -42,9 +42,13 @@ AdkIpc::AdkIpc()
     : message_service_(kIPCName) {
 }
 
+AdkIpc* AdkIpc::instance_ = nullptr;
+
 AdkIpc* AdkIpc::getInstance() {
-    static AdkIpc instance;
-    return &instance;
+    if (instance_ == nullptr) {
+        instance_ = new AdkIpc();
+    }
+    return instance_;
 }
 
 bool AdkIpc::Start() {
@@ -552,20 +556,9 @@ void AdkIpc::wifiConnected(adk::msg::AdkMessage message) {
     }
     // wifi connected response does not contain rssi value
     std::string ssid{message.connectivity_wifi_connected().ssid()};
-    network_settings_listener_->wifiConnected(ssid, {});
-}
-
-void AdkIpc::wifiDisconnected(adk::msg::AdkMessage message) {
-    auto dbus_args = adk::msg::oneof_id_to_dbus_args.at(message.adk_msg_case());
-    std::string namespace_rcd{dbus_args.group};
-    std::string property_rcd{dbus_args.name};
-    ADK_LOG_INFO("AdkIpc::wifiDisconnected namespace: %s property: %s",
-        namespace_rcd.c_str(), property_rcd.c_str());
-    if (network_settings_listener_ == nullptr) {
-        ADK_LOG_ERROR("AdkIpc::wifiDisconnected no registered listener found");
-        return;
-    }
-    network_settings_listener_->wifiDisconnected();
+    // TODO(Shravya): Read the rssi value from Connectivity manager when
+    // it is made available
+    network_settings_listener_->wifiConnected(ssid, 0);
 }
 
 void AdkIpc::btAdapterEnabled(adk::msg::AdkMessage message) {

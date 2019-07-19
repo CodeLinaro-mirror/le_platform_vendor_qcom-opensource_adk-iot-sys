@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -44,32 +44,31 @@ class Controller;
 
 class NetworkSettingsHandler : public NetworkSettingsListener {
  public:
+    struct AccessPoint {
+        std::string ssid;
+        int32_t rssi;
+    };
+
+ public:
     explicit NetworkSettingsHandler(Controller* controller);
     ~NetworkSettingsHandler() override = default;
 
-    void getNetworkSettings(
-        NetworkServerAttr* attr, OCEntityHandlerResult* result);
+    std::tuple<OCEntityHandlerResult, OCRepresentation> getNetworkSettings();
 
-    void wifiConnected(std::string ssid, std::string rssi) override;
-    void wifiDisconnected() override;
+    void wifiConnected(std::string ssid, int32_t rssi) override;
 
  private:
-    void getSSIDAndRSSI(const std::string& iface,
-        std::string* ssid,
-        std::string* rssi,
-        OCEntityHandlerResult* result);
-    void getMACAddress(const std::string& iface,
-        std::string* mac_address,
-        OCEntityHandlerResult* result);
-    void getIPAddress(const std::string& iface,
-        std::string* ip_address, OCEntityHandlerResult* result);
-    void getNetworkInfo(
-        NetworkInterfaceServerAttr* eth_adapter,
-        NetworkInterfaceServerAttr* wifi_adapter,
-        AccessPointServerAttr* accessPointAttr,
-        OCEntityHandlerResult* result);
+    void getSSIDAndRSSI(const std::string& iface);
+    std::string getMACAddress(const std::string& iface);
 
+    // the tuple is made for ethernet and wifi interface server attrs respectively
+    std::tuple<NetworkInterfaceServerAttr, NetworkInterfaceServerAttr, OCEntityHandlerResult>
+    getNetworkInfo();
+
+ private:
+    AdkIpc* adk_ipc_;
     Controller* controller_;
+    AccessPoint access_point_;
 };
 
 }  // namespace iotivity_iotsys

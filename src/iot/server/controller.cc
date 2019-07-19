@@ -30,6 +30,7 @@
 #include "iot/server/controller.h"
 
 #include <OCPlatform.h>
+#include <adk/config/config.h>
 
 #include "adk/log.h"
 #include "iot/utils/stack.h"
@@ -307,9 +308,9 @@ CrudReturnType Controller::unpairBtDevicePost(
 CrudReturnType Controller::networkGet(const QueryParamsMap& /*qp*/) {
     ADK_LOG_INFO("Controller::networkGet");
     OCEntityHandlerResult result = OC_EH_OK;
-    NetworkServerAttr network_attr;
-    network_settings_handler_->getNetworkSettings(&network_attr, &result);
-    return makeCrudReturn(result, network_attr.pack());
+    OCRepresentation rep;
+    std::tie(result, rep) = network_settings_handler_->getNetworkSettings();
+    return makeCrudReturn(result, rep);
 }
 
 CrudReturnType Controller::systemGet(const QueryParamsMap& /*qp*/) {
