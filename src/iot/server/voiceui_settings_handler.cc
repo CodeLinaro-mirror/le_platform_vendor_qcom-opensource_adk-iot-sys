@@ -306,6 +306,24 @@ OCEntityHandlerResult VoiceUISettingsHandler::startAVSOnboarding() {
     return OC_EH_OK;
 }
 
+OCEntityHandlerResult VoiceUISettingsHandler::deleteCredential(ClientInServerAttr attr) {
+    ADK_LOG_INFO("VoiceUISettingsHandler::deleteCredential");
+    std::unordered_set<std::string> unpacked = attr.unpackedAttributes();
+    if (unpacked.find(std::string(kClient)) == unpacked.end()) {
+        ADK_LOG_ERROR("INVALID REQUEST");
+        return OC_EH_BAD_REQ;
+    }
+    std::string client = attr.getClient();
+    if (client.empty()) {
+        return OC_EH_BAD_REQ;
+    }
+    if (!adk_ipc_->deleteVoiceUICredential(client)) {
+        return OC_EH_ERROR;
+    }
+
+    return OC_EH_OK;
+}
+
 void VoiceUISettingsHandler::voiceUIDbUpdated() {
     ADK_LOG_INFO("VoiceUISettingsHandler::voiceUIDbUpdated");
     OCRepresentation rep;

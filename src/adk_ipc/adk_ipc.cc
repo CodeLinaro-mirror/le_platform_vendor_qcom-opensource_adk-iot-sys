@@ -255,6 +255,18 @@ bool AdkIpc::startOnboarding(const std::string& client) {
     return true;
 }
 
+bool AdkIpc::deleteVoiceUICredential(const std::string& client) {
+    ADK_LOG_INFO("AdkIpc::deleteVoiceUICredential");
+    adk::msg::AdkMessage message;
+    auto delete_credential_message = message.mutable_voiceui_delete_credential();
+    delete_credential_message->set_client(client);
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::deleteVoiceUICredential failed to send ipc signal");
+        return false;
+    }
+    return true;
+}
+
 bool AdkIpc::setModularClientLanguage(const std::string& lang) {
     ADK_LOG_INFO("AdkIpc::setModularClientLanguage");
     adk::msg::AdkMessage message;

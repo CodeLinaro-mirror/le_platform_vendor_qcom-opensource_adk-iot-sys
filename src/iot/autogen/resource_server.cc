@@ -185,6 +185,14 @@ ResourceServer::ResourceServer(const ResourceServerCallbacks& cb) {
         kBaselineIface,
         {kLlIface},
         OC_DISCOVERABLE | OC_OBSERVABLE);
+    delete_credential_res_server_ =
+        std::make_unique<BaseResourceServer>(cb.voice_ui.delete_credential_post);
+    delete_credential_res_server_->registerResource(
+        kDeleteCredentialResUri,
+        kDeleteCredentialResType,
+        kBaselineIface,
+        {},
+        OC_RES_PROP_NONE);
     enable_voice_ui_client_res_server_ =
         std::make_unique<BaseResourceServer>(cb.voice_ui.enable_voice_ui_client_post);
     enable_voice_ui_client_res_server_->registerResource(

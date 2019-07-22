@@ -76,6 +76,7 @@ class AdkIpc {
 
     bool enableVoiceUIClient(const std::string& client, bool wakeword_status);
     bool startOnboarding(const std::string& client);
+    bool deleteVoiceUICredential(const std::string& client);
 
     // Bluetooth settings
     bool enableBt(bool enable);

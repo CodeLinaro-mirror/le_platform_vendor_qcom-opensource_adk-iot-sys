@@ -26,6 +26,7 @@
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
 #ifndef SRC_IOT_AUTOGEN_RESOURCE_SERVER_H_
 #define SRC_IOT_AUTOGEN_RESOURCE_SERVER_H_
 
@@ -65,6 +66,7 @@ struct ResourceServerCallbacks {
     struct {
         GetCb get;
         PostCb post;
+        PostCb delete_credential_post;
         PostCb enable_voice_ui_client_post;
         PostCb start_avs_onboarding_post;
     } voice_ui;
@@ -110,6 +112,7 @@ class ResourceServer {
     std::unique_ptr<BaseResourceServer> restart_res_server_;
 
     std::unique_ptr<BaseResourceServer> voice_ui_res_server_;
+    std::unique_ptr<BaseResourceServer> delete_credential_res_server_;
     std::unique_ptr<BaseResourceServer> enable_voice_ui_client_res_server_;
     std::unique_ptr<BaseResourceServer> start_avs_onboarding_res_server_;
 

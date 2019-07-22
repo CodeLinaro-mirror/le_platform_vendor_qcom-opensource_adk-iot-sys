@@ -121,6 +121,7 @@ void BaseResourceServer::notify() {
     ADK_LOG_INFO("BaseResourceServer::notify");
     system_wake_lock_toggle(true, kIotsysServerWakelock, 0);
     if (interested_observers_.empty()) {
+        std::queue<OCRepresentation>().swap(notif_rep_queue_);
         system_wake_lock_toggle(false, kIotsysServerWakelock, 0);
         return;
     }

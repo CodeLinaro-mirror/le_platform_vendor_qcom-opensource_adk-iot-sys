@@ -51,6 +51,8 @@ class VoiceUISettingsHandler : public VoiceUISettingsListener {
     OCEntityHandlerResult postVoiceUISettings(VoiceUIServerAttr attr);
     OCEntityHandlerResult enableVoiceUIClient(SelectClientInServerAttr attr);
     OCEntityHandlerResult startAVSOnboarding();
+    OCEntityHandlerResult deleteCredential(ClientInServerAttr attr);
+
     void voiceUIDbUpdated() override;
     void avsOnboardingError(std::string client,
         std::string error, int reattempt_sec) override;
