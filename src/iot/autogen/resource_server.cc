@@ -37,7 +37,7 @@
 namespace adk {
 namespace iotivity_iotsys {
 
-ResourceServer::ResourceServer(const ResourceServerCallbacks& cb) {
+ResourceServer::ResourceServer(const ResourceServerCallbacks& cb, bool licensed) {
     bluetooth_res_server_ =
         std::make_unique<BaseResourceServer>(cb.bluetooth.get);
     bluetooth_res_server_->registerResource(
@@ -261,18 +261,33 @@ ResourceServer::ResourceServer(const ResourceServerCallbacks& cb) {
 }
 
 void ResourceServer::notifyBluetooth(const OC::OCRepresentation& rep) {
+    if (!bluetooth_res_server_) {
+        return;
+    }
     bluetooth_res_server_->addNotifyQueue(rep);
 }
 void ResourceServer::notifyNetwork(const OC::OCRepresentation& rep) {
+    if (!network_res_server_) {
+        return;
+    }
     network_res_server_->addNotifyQueue(rep);
 }
 void ResourceServer::notifySystem(const OC::OCRepresentation& rep) {
+    if (!system_res_server_) {
+        return;
+    }
     system_res_server_->addNotifyQueue(rep);
 }
 void ResourceServer::notifyVoiceUI(const OC::OCRepresentation& rep) {
+    if (!voice_ui_res_server_) {
+        return;
+    }
     voice_ui_res_server_->addNotifyQueue(rep);
 }
 void ResourceServer::notifyZigbee(const OC::OCRepresentation& rep) {
+    if (!zigbee_res_server_) {
+        return;
+    }
     zigbee_res_server_->addNotifyQueue(rep);
 }
 

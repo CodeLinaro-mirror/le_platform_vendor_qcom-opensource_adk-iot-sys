@@ -131,7 +131,7 @@ OCStackResult Controller::init() {
             std::bind(&Controller::startZbJoiningPost, this, _1, _2),
         },
     };
-    resource_server_ = std::make_unique<ResourceServer>(cb);
+    resource_server_ = std::make_unique<ResourceServer>(cb, false);
     system_settings_handler_ = std::make_unique<SystemSettingsHandler>(this);
     network_settings_handler_ = std::make_unique<NetworkSettingsHandler>(this);
     bluetooth_settings_handler_ = std::make_unique<BluetoothSettingsHandler>(this);

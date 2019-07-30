@@ -37,6 +37,34 @@
 
 namespace adk {
 namespace iotivity_iotsys {
+static std::vector<std::string> kLicensedResources{};
+static std::vector<std::string> kNonLicensedResources{kBluetoothResUri,
+    kCancelBtDiscoveryModeResUri,
+    kClearBtPairedListResUri,
+    kConnectBtDeviceResUri,
+    kDeleteCredentialResUri,
+    kDisconnectBtDeviceResUri,
+    kEnableBtAdapterResUri,
+    kEnableVoiceUIClientResUri,
+    kEnableZbAdapterResUri,
+    kEnterBtDiscoveryModeResUri,
+    kFactoryResetResUri,
+    kFormZbNetworkResUri,
+    kGetBtAdapterStateResUri,
+    kGetBtPairedDevicesResUri,
+    kJoinZbNetworkResUri,
+    kNetworkResUri,
+    kPairBtDeviceResUri,
+    kRestartResUri,
+    kSetZbFriendlyNameResUri,
+    kStartAVSOnboardingResUri,
+    kStartBtScanResUri,
+    kStartZbJoiningResUri,
+    kStopBtScanResUri,
+    kSystemResUri,
+    kUnpairBtDeviceResUri,
+    kVoiceUIResUri,
+    kZigbeeResUri};
 
 struct ResourceServerCallbacks {
     struct {
@@ -82,7 +110,7 @@ struct ResourceServerCallbacks {
 
 class ResourceServer {
  public:
-    explicit ResourceServer(const ResourceServerCallbacks& cb);
+    ResourceServer(const ResourceServerCallbacks& cb, bool licensed);
 
     void notifyBluetooth(const OC::OCRepresentation& rep);
     void notifyNetwork(const OC::OCRepresentation& rep);
