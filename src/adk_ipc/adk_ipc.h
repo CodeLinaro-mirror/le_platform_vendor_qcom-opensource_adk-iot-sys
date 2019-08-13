@@ -94,6 +94,7 @@ class AdkIpc {
     bool enterBtDiscoveryMode(int timeout_secs);
     bool getBtAdapterState();
     bool cancelBtDiscoveryMode();
+    bool setBTDeviceName(const std::string& device_friendly_name);
 
     // Zigbee settings
     bool enableZb(bool enable);

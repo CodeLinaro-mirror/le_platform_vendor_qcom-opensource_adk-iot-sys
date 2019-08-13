@@ -134,6 +134,7 @@ class Keys {
 namespace adk {
 namespace device {
 namespace keys {
+    static constexpr const char* kEnableBTFriendlyName = "device.enable_bt_friendly_name";
     static constexpr const char* kDeviceFriendlyName = "device.friendly_name";
     static constexpr const char* kFirmwareVersion = "device.firmware_version";
     static constexpr const char* kManufacturerName = "device.manufacturer_name";

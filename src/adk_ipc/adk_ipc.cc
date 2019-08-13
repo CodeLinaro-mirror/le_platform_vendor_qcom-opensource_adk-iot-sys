@@ -471,6 +471,18 @@ bool AdkIpc::cancelBtDiscoveryMode() {
     return true;
 }
 
+bool AdkIpc::setBTDeviceName(const std::string& device_friendly_name) {
+    adk::msg::AdkMessage message;
+    auto bt_message =
+        message.mutable_connectivity_bt_setname();
+    bt_message->set_name(device_friendly_name);
+    if (!message_service_.Send(message)) {
+        ADK_LOG_ERROR("AdkIpc::setBTDeviceName failed to send the ipc signal");
+        return false;
+    }
+    return true;
+}
+
 bool AdkIpc::enableZb(bool enable) {
     ADK_LOG_INFO("AdkIpc::enableZb");
     adk::msg::AdkMessage message;
