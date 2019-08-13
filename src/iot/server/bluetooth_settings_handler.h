@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -65,7 +65,7 @@ class BluetoothSettingsHandler : public BluetoothSettingsListener {
     void btDeviceConnectionStateChanged(const std::string& name,
         const std::string& address, bool connected) override;
     void scanResult(const std::string& name, const std::string& address) override;
-    void pairedDevices(std::map<std::string, std::string> paired_devices) override;
+    void pairedDevices(const std::vector<BtPairedDevice>& paired_devices) override;
     void btDevicePairStateChanged(const std::string& name, const std::string& address,
         bool paired) override;
     void btScanStopped(const std::string& status) override;

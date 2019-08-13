@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -35,19 +35,21 @@
 namespace adk {
 namespace iotivity_iotsys {
 
-struct BtDevice {
+struct BtPairedDevice {
+    bool received_name;
     std::string name;
+    bool received_address;
     std::string address;
+    bool received_connected;
+    bool connected;
 };
-
-using BtDeviceType = struct BtDevice;
 
 class BluetoothSettingsListener {
  public:
     virtual ~BluetoothSettingsListener() = default;
     virtual void btAdapterState(bool enabled) = 0;
     virtual void btDeviceDiscoverabilityStateChanged(bool discoverable) = 0;
-    virtual void pairedDevices(std::map<std::string, std::string>) = 0;
+    virtual void pairedDevices(const std::vector<BtPairedDevice>& paired_devices) = 0;
     virtual void scanResult(const std::string& name, const std::string& address) = 0;
     virtual void btScanStopped(const std::string& status) = 0;
     virtual void btDevicePairStateChanged(const std::string& name, const std::string& address,
