@@ -1,0 +1,178 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "VoiceUI Settings resource",
+        "version": "v1.0"
+    },
+    "schemes": ["http"],
+    "consumes": ["application/json"],
+    "produces": ["application/json"],
+    "paths": {
+        "/voiceUI": {
+            "get": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface-get"}
+                ],
+                "responses": {
+                    "200": {
+                        "schema": {"$ref": "#/definitions/qti.iotsys.r.voiceUI"},
+                        "x-subresources": {
+                            "links": [
+                                {"href": "/enableVoiceUIClient", "rt": ["qti.iotsys.r.enableVoiceUIClient"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/startAVSOnboarding", "rt": ["qti.iotsys.r.startAVSOnboarding"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/deleteCredential", "rt": ["qti.iotsys.r.deleteCredential"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]}
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface-post"},
+                    {
+                        "in": "body",
+                        "name": "attrib",
+                        "schema": {"$ref": "#/definitions/qti.iotsys.r.voiceUI"}
+                    }
+                ]
+            }
+        }
+    },
+    "parameters": {
+        "interface-get": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.ll", "oic.if.baseline"]
+        },
+        "interface-post": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.baseline"]
+        }
+    },
+    "definitions": {
+        "qti.iotsys.r.voiceUI": {
+            "name": "qti.iotsys.r.voiceUI",
+            "type": "object",
+            "properties": {
+                "enableVoiceUI": {
+                    "type": "boolean"
+                },
+                "voiceUIClients": {
+                    "type": "array",
+                    "readOnly": true,
+                    "items": {
+                        "type": "object",
+                        "name": "voiceUIClient",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "version": {
+                                "type": "string"
+                            },
+                            "wakewordStatus": {
+                                "type": "boolean"
+                            }
+                        }
+                    }
+                },
+                "defaultVoiceUIClient": {
+                    "type": "string"
+                },
+                "AVSLocaleList": {
+                    "type": "array",
+                    "readOnly": true,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "AVSLocale": {
+                    "type": "string"
+                },
+                "AVSCredentialFile": {
+                    "type": "string",
+                    "readOnly": true
+                },
+                "AVSOnboarded": {
+                    "type": "boolean",
+                    "readOnly": true
+                },
+                "authenticateAVS": {
+                    "name": "authenticateAVS",
+                    "type": "object",
+                    "readOnly": true,
+                    "properties": {
+                        "url": {
+                            "type": "string"
+                        },
+                        "code": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "AVSOnboardingError": {
+                    "name": "AVSOnboardingError",
+                    "type": "object",
+                    "readOnly": true,
+                    "properties": {
+                        "client": {
+                            "type": "string"
+                        },
+                        "error": {
+                            "type": "string",
+                            "enum": ["timedout", "unknown"],
+                            "default": "unknown"
+                        },
+                        "reattempt": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                },
+                "modularClientLanguages": {
+                    "type": "array",
+                    "readOnly": true,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "selectedModularClientLanguage": {
+                    "type": "string"
+                },
+                "ASRProviders": {
+                    "type": "array",
+                    "readOnly": true,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "selectedASRProvider": {
+                    "type": "string"
+                },
+                "NLUProviders": {
+                    "type": "array",
+                    "readOnly": true,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "selectedNLUProvider": {
+                    "type": "string"
+                },
+                "TTSProviders": {
+                    "type": "array",
+                    "readOnly": true,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "selectedTTSProvider": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

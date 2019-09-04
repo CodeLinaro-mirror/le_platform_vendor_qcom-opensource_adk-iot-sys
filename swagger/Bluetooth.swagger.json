@@ -1,0 +1,141 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "Bluetooth Settings resource",
+        "version": "v1.0"
+    },
+    "schemes": ["http"],
+    "consumes": ["application/json"],
+    "produces": ["application/json"],
+    "paths": {
+        "/bluetooth": {
+            "get": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"}
+                ],
+                "responses": {
+                    "200": {
+                        "schema": {
+                            "name": "qti.iotsys.r.bluetooth",
+                            "type": "object",
+                            "properties": {
+                                "adapterState": {
+                                    "type": "string",
+                                    "readOnly": true,
+                                    "enum": ["enabled","disabled","unknown"],
+                                    "default": "unknown"
+                                },
+                                "connectedState": {
+                                    "$ref":"#/definitions/btDeviceStatus"
+                                },
+                                "scanResult": {
+                                    "readOnly": true,
+                                    "$ref":"#/definitions/btDevice"
+                                },
+                                "pairedDevices": {
+                                    "type": "array",
+                                    "readOnly": true,
+                                    "items": {
+                                        "$ref":"#/definitions/btDeviceStatus"
+                                    },
+                                    "description": "the status field in btDeviceStatus is used here to determine the connected state of the device"
+                                },
+                                "pairedState": {
+                                    "$ref":"#/definitions/btDeviceStatus"
+                                },
+                                "signal": {
+                                    "name": "btSignal",
+                                    "type": "object",
+                                    "readOnly": true,
+                                    "properties": {
+                                        "name": {
+                                            "type": "string",
+                                            "enum": ["scanStopped","pairedListCleared","unknown"],
+                                            "default": "unknown"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "discoverable": {
+                                    "type": "string",
+                                    "readOnly": true,
+                                    "enum": ["discoverable","non-discoverable","unknown"],
+                                    "default": "unknown"
+                                },
+                                "error": {
+                                    "name": "btError",
+                                    "type": "object",
+                                    "readOnly": true,
+                                    "properties": {
+                                        "address": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "x-subresources": {
+                            "links": [
+                                {"href": "/getBtAdapterState", "rt": ["qti.iotsys.r.getBtAdapterState"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/enableBtAdapter", "rt": ["qti.iotsys.r.enableBtAdapter"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/startBtScan", "rt": ["qti.iotsys.r.startBtScan"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/stopBtScan", "rt": ["qti.iotsys.r.stopBtScan"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/pairBtDevice", "rt": ["qti.iotsys.r.pairBtDevice"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/unpairBtDevice", "rt": ["qti.iotsys.r.unpairBtDevice"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/connectBtDevice", "rt": ["qti.iotsys.r.connectBtDevice"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/disconnectBtDevice", "rt": ["qti.iotsys.r.disconnectBtDevice"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/clearBtPairedList", "rt": ["qti.iotsys.r.clearBtPairedList"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/enterBtDiscoveryMode", "rt": ["qti.iotsys.r.enterBtDiscoveryMode"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/cancelBtDiscoveryMode", "rt": ["qti.iotsys.r.cancelBtDiscoveryMode"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/getBtPairedDevices", "rt": ["qti.iotsys.r.getBtPairedDevices"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]}
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "parameters": {
+        "interface": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.ll", "oic.if.baseline"]
+        }
+    },
+    "definitions": {
+        "btDevice": {
+            "type": "object",
+            "name": "btDevice",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "address": {
+                    "type": "string"
+                }
+            }
+        },
+        "btDeviceStatus": {
+            "name": "btDeviceStatus",
+            "type": "object",
+            "readOnly": true,
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
+                }
+            }
+        }
+    }
+}

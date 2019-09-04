@@ -1,0 +1,166 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "Bluetooth Settings Methods",
+        "version": "v1.0"
+    },
+    "schemes": ["http"],
+    "consumes": ["application/json"],
+    "produces": ["application/json"],
+    "paths": {
+        "/getBtAdapterState": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"}
+                 ]
+             }
+         },
+        "/enableBtAdapter": {
+           "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"},
+                    {
+                         "in": "body",
+                         "name": "enableBtAdapterIn",
+                         "type": "object",
+                         "properties": {
+	                         "adapterState": {
+	                         	"type": "boolean"
+	                     	}
+	                     }
+                    }
+                ]
+            }
+        },
+        "/startBtScan": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"}
+                 ]
+             }
+        },
+        "/stopBtScan": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"}
+                 ]
+             }
+        },
+        "/pairBtDevice": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"},
+                     {
+                         "in": "body",
+                         "name": "addressIn",
+                         "type": "object",
+                         "properties": {
+	                         "address": {
+	                         	"type": "string"
+	                     	}
+	                     }
+	                  }
+                 ]
+             }
+        },
+        "/unpairBtDevice": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"},
+                     {
+                         "in": "body",
+                         "name": "addressIn",
+                         "type": "object",
+                         "properties": {
+	                         "address": {
+	                         	"type": "string"
+	                     	}
+	                     }
+	                  }
+                 ]
+             }
+        },
+        "/connectBtDevice": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"},
+                     {
+                         "in": "body",
+                         "name": "addressIn",
+                         "type": "object",
+                         "properties": {
+	                         "address": {
+                                "type": "string"
+                            }
+	                     }
+	                  }
+                 ]
+             }
+        },
+        "/disconnectBtDevice": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"},
+                     {
+                         "in": "body",
+                         "name": "addressIn",
+                         "type": "object",
+                         "properties": {
+	                         "address": {
+                                "type": "string"
+                            }
+	                     }
+	                  }
+                 ]
+             }
+        },
+        "/clearBtPairedList": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"}
+                 ]
+             }
+        },
+        "/enterBtDiscoveryMode": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"},
+                     {
+                        "in": "body",
+                        "name": "timeoutSecIn",
+                        "type": "object",
+                        "properties": {
+                            "timeoutSecs": {
+                                "type": "integer",
+                                "format": "int32",
+                                "minimum": 0
+                            }
+                        }
+                    }
+                 ]
+             }
+        },
+        "/cancelBtDiscoveryMode": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"}
+                 ]
+             }
+        },
+        "/getBtPairedDevices": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"}
+                 ]
+             }
+        }
+    },
+    "parameters": {
+        "interface": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.baseline"]
+        }
+    }
+}

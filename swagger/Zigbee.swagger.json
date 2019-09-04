@@ -1,0 +1,101 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "Zigbee Settings resource",
+        "version": "v1.0"
+    },
+    "schemes": ["http"],
+    "consumes": ["application/json"],
+    "produces": ["application/json"],
+    "paths": {
+        "/zigbee": {
+            "get": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"}
+                ],
+                "responses": {
+                    "200": {
+                        "schema": {
+                            "name": "qti.iotsys.r.zigbee",
+                            "type": "object",
+                            "properties": {
+                                "adapterState": {
+                                    "type": "string",
+                                    "readOnly": true,
+                                    "enum": ["enabled","disabled","unknown"],
+                                    "default": "unknown"
+                                },
+                                "coordinatorState": {
+                                    "type": "string",
+                                    "readOnly": true,
+                                    "enum": ["nominated","notNominated","unknown"],
+                                    "default": "unknown"
+                                },
+                                "joiningState": {
+                                    "type": "string",
+                                    "readOnly": true,
+                                    "enum": ["allowed","disallowed","unknown"],
+                                    "default": "unknown"
+                                },
+                                "joinedDevices": {
+                                    "type": "array",
+                                    "readOnly": true,
+                                    "items": {
+                                        "type": "object",
+                                        "name": "zbDevice",
+                                        "properties": {
+                                            "friendlyName": {
+                                                "type": "string"
+                                            },
+                                            "deviceIdentifier": {
+                                                "type": "integer"
+                                            },
+                                            "deviceType": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
+                                "signal": {
+                                    "name": "zbSignal",
+                                    "type": "object",
+                                    "readOnly": true,
+                                    "properties": {
+                                        "signalName": {
+                                            "type": "string",
+                                            "enum": ["networkFormed","networkJoined","unknown"],
+                                            "default": "unknown"
+                                        },
+                                        "status": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                },
+                                "error": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "x-subresources": {
+                            "links": [
+                                {"href": "/enableZbAdapter", "rt": ["qti.iotsys.r.enableZbAdapter"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/formZbNetwork", "rt": ["qti.iotsys.r.formZbNetwork"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/joinZbNetwork", "rt": ["qti.iotsys.r.joinZbNetwork"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/startZbJoining", "rt": ["qti.iotsys.r.startZbJoining"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/setZbFriendlyName", "rt": ["qti.iotsys.r.setZbFriendlyName"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]}
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "parameters": {
+        "interface": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.ll", "oic.if.baseline"]
+        }
+    }
+}

@@ -1,0 +1,74 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "Network Settings resource",
+        "version": "v1.0"
+    },
+    "schemes": ["http"],
+    "consumes": ["application/json"],
+    "produces": ["application/json"],
+    "paths": {
+        "/network": {
+            "get": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"}
+                ],
+                "responses": {
+                    "200": {
+                        "schema": {
+                            "name": "qti.iotsys.r.network",
+                            "type": "object",
+                            "properties": {
+                                "accessPoint": {
+                                    "type": "object",
+                                    "readOnly": true,
+                                    "name": "accessPoint",
+                                    "properties": {
+                                        "SSID": {
+                                            "type": "string"
+                                        },
+                                        "RSSI": {
+                                            "type": "string"
+                                        }
+                                    }
+                                },
+                                "ethernetAdapter": {
+                                    "$ref":"#/definitions/networkInterface"
+                                },
+                                "wifiAdapter": {
+                                    "$ref":"#/definitions/networkInterface"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "parameters": {
+        "interface": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.ll", "oic.if.baseline"]
+        }
+    },
+    "definitions": {
+        "networkInterface": {
+            "type": "object",
+            "readOnly": true,
+            "name": "networkInterface",
+            "properties": {
+                "macAddress": {
+                    "type": "string"
+                },
+                "IPAddress": {
+                    "type": "string"
+                },
+                "connectedState": {
+                    "type": "boolean"
+                }
+            }
+        }
+    }
+}

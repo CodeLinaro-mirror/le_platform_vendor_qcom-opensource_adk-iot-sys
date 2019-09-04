@@ -1,0 +1,110 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "System Settings resource",
+        "version": "v1.0"
+    },
+    "schemes": ["http"],
+    "consumes": ["application/json"],
+    "produces": ["application/json"],
+    "paths": {
+        "/system": {
+            "get": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface-get"}
+                ],
+                "responses": {
+                    "200": {
+                        "schema": {"$ref": "#/definitions/qti.iotsys.r.system"},
+                        "x-subresources": {
+                            "links": [
+                                {"href": "/factoryReset", "rt": ["qti.iotsys.r.factoryReset"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]},
+                                {"href": "/restart", "rt": ["qti.iotsys.r.restart"], "if": ["oic.if.baseline"], "eps": [{"ep": "coaps://[fe80::b1d6]:1122"}]}
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface-post"},
+                    {
+                        "in": "body",
+                        "name": "attrib",
+                        "schema": {"$ref": "#/definitions/qti.iotsys.r.system"}
+                    }
+                ]
+            }
+        }
+    },
+    "parameters": {
+        "interface-get": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.ll", "oic.if.baseline"]
+        },
+        "interface-post": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.baseline"]
+        }
+    },
+    "definitions": {
+        "qti.iotsys.r.system": {
+            "name": "qti.iotsys.r.system",
+            "type": "object",
+            "properties": {
+                "manufacturer": {
+                    "type": "string",
+                    "readOnly": true
+                },
+                "model": {
+                    "type": "string",
+                    "readOnly": true
+                },
+                "firmwareVersion": {
+                    "type": "string",
+                    "readOnly": true
+                },
+                "deviceFriendlyName": {
+                    "type": "string"
+                },
+                "batterySupported": {
+                    "type": "boolean",
+                    "readOnly": true
+                },
+                "batteryStatus": {
+                    "name": "batteryStatus",
+                    "type": "object",
+                    "readOnly": true,
+                    "properties": {
+                        "batteryPowered": {
+                            "type": "boolean"
+                        },
+                        "chargeLevel": {
+                            "type": "integer",
+                            "format": "int32",
+                            "description": "the charge level in percentage, -1 if unknown",
+                            "minimum": -1,
+                            "maximum": 100
+                        },
+                        "timeTillDischarge": {
+                            "type": "integer",
+                            "format": "int32",
+                            "description": "time in second(s) until the battery is fully discharged(assuming the device switch to battery power now, -1 if unknown",
+                            "minimum": -1
+                        },
+                        "timeTillFullCharge": {
+                            "type": "integer",
+                            "format": "int32",
+                            "description": "time in second(s) until the battery is fully charged, -1 if unknown",
+                            "minimum": -1
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,64 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "VoiceUI Settings Methods",
+        "version": "v1.0"
+    },
+    "schemes": ["http"],
+    "consumes": ["application/json"],
+    "produces": ["application/json"],
+    "paths": {
+        "/enableVoiceUIClient": {
+           "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"},
+                    {
+                        "in": "body",
+                        "name": "selectClientIn",
+                        "type": "object",
+                        "properties": {
+                            "client": {
+                                "type": "string"
+                            },
+                            "wakewordStatus": {
+                                "type": "boolean"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "/startAVSOnboarding": {
+            "post": {
+                 "parameters": [
+                     {"$ref": "#/parameters/interface"}
+                 ]
+             }
+        },
+        "/deleteCredential": {
+            "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"},
+                    {
+                        "in": "body",
+                        "name": "clientIn",
+                        "type": "object",
+                        "properties": {
+                            "client": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    "parameters": {
+        "interface": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.baseline"]
+        }
+    }
+}

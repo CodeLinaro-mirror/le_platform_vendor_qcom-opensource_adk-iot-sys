@@ -1,0 +1,90 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "Zigbee Settings Methods",
+        "version": "v1.0"
+    },
+    "schemes": ["http"],
+    "consumes": ["application/json"],
+    "produces": ["application/json"],
+    "paths": {
+        "/enableZbAdapter": {
+            "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"},
+                    {
+                        "in": "body",
+                        "name": "enableZbAdapterIn",
+                        "type": "object",
+                        "properties": {
+                            "adapterState": {
+                                "type": "boolean"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "/formZbNetwork": {
+            "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"}
+                ]
+            }
+        },
+        "/joinZbNetwork": {
+            "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"}
+                ]
+            }
+        },
+        "/startZbJoining": {
+            "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"},
+                    {
+                        "in": "body",
+                        "name": "timeoutSecIn",
+                        "type": "object",
+                        "properties": {
+                            "timeoutSecs": {
+                                "type": "integer",
+                                "format": "int32",
+                                "minimum": 0
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "/setZbFriendlyName": {
+            "post": {
+                "parameters": [
+                    {"$ref": "#/parameters/interface"},
+                    {
+                        "in": "body",
+                        "name": "setZbFriendlyNameIn",
+                        "type": "object",
+                        "properties": {
+                            "deviceIdentifier": {
+                                "type": "integer"
+                            },
+                            "friendlyName": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    "parameters": {
+        "interface": {
+            "in": "query",
+            "name": "if",
+            "type": "string",
+            "enum": ["oic.if.baseline"]
+        }
+    }
+}
