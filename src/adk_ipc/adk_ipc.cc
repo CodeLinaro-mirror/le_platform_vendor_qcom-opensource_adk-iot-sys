@@ -803,12 +803,29 @@ void AdkIpc::btGetPairedDevicesResult(adk::msg::AdkMessage message) {
         ADK_LOG_ERROR("AdkIpc::btGetPairedDevicesResult no registered listener found");
         return;
     }
-    std::map<std::string, std::string> paired_list;
+    std::vector<BtPairedDevice> paired_list;
     for (const auto& paired_device :
         message.connectivity_bt_pairlist().bt_pair_list()) {
-        paired_list.emplace(paired_device.address(), paired_device.name());
+        BtPairedDevice bt_paired_device;
+
+        //Fill the fields related to "address" in the "bt_paired_device" structure
+        bt_paired_device.received_address = paired_device.has_address();
+        if (bt_paired_device.received_address)
+            bt_paired_device.address = paired_device.address();
+
+        //Fill the fields related to "name" in the "bt_paired_device" structure
+        bt_paired_device.received_name = paired_device.has_name();
+        if (bt_paired_device.received_name)
+            bt_paired_device.name = paired_device.name();
+
+        //Fill the fields related to "connected" in the "bt_paired_device" structure
+        bt_paired_device.received_connected = paired_device.connected();
+        if (bt_paired_device.received_connected)
+            bt_paired_device.connected = paired_device.connected();
+
+        paired_list.emplace_back(bt_paired_device);
     }
-    bt_settings_listener_->pairedDevices(std::move(paired_list));
+    bt_settings_listener_->pairedDevices(paired_list);
 }
 
 void AdkIpc::btDiscoverable(adk::msg::AdkMessage message) {

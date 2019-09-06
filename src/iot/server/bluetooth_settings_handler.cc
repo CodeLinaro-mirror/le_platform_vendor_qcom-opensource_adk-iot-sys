@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -265,16 +265,24 @@ void BluetoothSettingsHandler::scanResult(const std::string& name, const std::st
 }
 
 void BluetoothSettingsHandler::pairedDevices(
-    std::map<std::string, std::string> paired_devices) {
+    const std::vector<BtPairedDevice>& paired_devices) {
     ADK_LOG_INFO("BluetoothSettingsHandler::pairedDevices");
 
     BluetoothServerAttr attr;
-    std::vector<BtDeviceServerAttr> paired_bt_devices;
+    std::vector<BtDeviceStatusServerAttr> paired_bt_devices;
 
     for (auto& it : paired_devices) {
-        BtDeviceServerAttr attr2;
-        attr2.setName(it.second);
-        attr2.setAddress(it.first);
+        BtDeviceStatusServerAttr attr2;
+
+        if (it.received_address)
+            attr2.setAddress(it.address);
+
+        if (it.received_name)
+            attr2.setName(it.name);
+
+        if (it.received_connected)
+            attr2.setStatus(it.connected);
+
         paired_bt_devices.emplace_back(std::move(attr2));
     }
     attr.setPairedDevices(paired_bt_devices);
