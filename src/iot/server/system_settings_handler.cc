@@ -99,6 +99,7 @@ OCEntityHandlerResult SystemSettingsHandler::postSystemSettings(SystemServerAttr
         return OC_EH_BAD_REQ;
     }
     std::string device_friendly_name = attr.getDeviceFriendlyName();
+    bool enable_bt_friendly_name;
     if (device_friendly_name.empty()) {
         ADK_LOG_ERROR("INVALID REQUEST");
         return OC_EH_BAD_REQ;
@@ -118,25 +119,54 @@ OCEntityHandlerResult SystemSettingsHandler::postSystemSettings(SystemServerAttr
             "SystemSettingsHandler::postSystemSettings device_friendly_name- "
             "Error Writing Database");
     }
+
     if (!adk_ipc_->deviceFriendlyNameChanged(device_friendly_name)) {
         ADK_LOG_ERROR("SystemSettingsHandler::PostSystemSettings Failed to send deviceFriendlyNameChanged signal");
         return OC_EH_ERROR;
     }
+
     SystemServerAttr notification_attr;
     notification_attr.setDeviceFriendlyName(device_friendly_name);
     controller_->notifySystemSettings(notification_attr.pack());
     controller_->setDeviceName(device_friendly_name);
+
+    if (!config->Read(&enable_bt_friendly_name, adk::device::keys::kEnableBTFriendlyName)) {
+        ADK_LOG_ERROR(
+            "SystemSettingsHandler::postSystemSettings enable_bt_friendly_name- "
+            "Error reading Database");
+        enable_bt_friendly_name = false;
+    }
+
+    if (enable_bt_friendly_name) {
+        if (!adk_ipc_->setBTDeviceName(device_friendly_name)) {
+            ADK_LOG_ERROR(
+                "SystemSettingsHandler::PostSystemSettings "
+                "Failed to send btSetName signal");
+        } else {
+            BluetoothServerAttr btser_attr;
+            controller_->notifyBluetoothSettings(btser_attr.pack());
+        }
+    }
+
     return OC_EH_OK;
 }
 
 OCEntityHandlerResult SystemSettingsHandler::factoryReset() {
-    ADK_LOG_INFO("SystemSettingsHandler::factoryReset");
-    return OC_EH_OK;
+    // ADK_LOG_INFO("SystemSettingsHandler::factoryReset");
+    // return OC_EH_OK;
+
+    // TO DO :: implement factory reset
+    ADK_LOG_ERROR("SystemSettingsHandler::factoryReset Not Supported");
+    return OC_EH_ERROR;
 }
 
 OCEntityHandlerResult SystemSettingsHandler::restart() {
-    ADK_LOG_INFO("SystemSettingsHandler::restart");
-    return OC_EH_OK;
+    // ADK_LOG_INFO("SystemSettingsHandler::restart");
+    // return OC_EH_OK;
+
+    // TO DO :: implement restart
+    ADK_LOG_ERROR("SystemSettingsHandler::restart Not Supported");
+    return OC_EH_ERROR;
 }
 
 }  // namespace iotivity_iotsys

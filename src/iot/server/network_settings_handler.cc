@@ -48,166 +48,59 @@ NetworkSettingsHandler::NetworkSettingsHandler(Controller* controller)
     adk_ipc_->registerNetworkSettingsListener(this);
 }
 
-std::tuple<OCEntityHandlerResult, OCRepresentation> NetworkSettingsHandler::getNetworkSettings() {
-    ADK_LOG_INFO("NetworkSettingsHandler::getNetworkSettings");
+bool NetworkSettingsHandler::getNetworkStateInfo() {
+    ADK_LOG_INFO("NetworkSettingsHandler::getNetworkStateInfo");
 
-    AccessPointServerAttr access_point_attr;
-    NetworkInterfaceServerAttr eth_adapter_attr = {};
-    NetworkInterfaceServerAttr wifi_adapter_attr = {};
-    NetworkServerAttr attr;
-
-    OCEntityHandlerResult result = OC_EH_ERROR;
-    OCRepresentation rep = {};
-    std::tie(eth_adapter_attr, wifi_adapter_attr, result) = getNetworkInfo();
-    if (result != OC_EH_OK) {
-        ADK_LOG_ERROR("NetworkSettingsHandler::getNetworkSettings Unable to get Network information");
-        return std::make_tuple(result, rep);
+    if (!adk_ipc_->getNetworkStateInfo()) {
+        return false;
     }
 
-    std::string ssid = access_point_.ssid;
-    if (!ssid.empty()) {
-        access_point_attr.setSSID(ssid);
-        access_point_attr.setRSSI(std::to_string(access_point_.rssi));
-        attr.setAccessPoint(access_point_attr);
-    }
-
-    attr.setEthernetAdapter(eth_adapter_attr);
-    attr.setWifiAdapter(wifi_adapter_attr);
-
-    return std::make_tuple(result, attr.pack());
+    return true;
 }
 
-std::tuple<NetworkInterfaceServerAttr, NetworkInterfaceServerAttr, OCEntityHandlerResult>
-NetworkSettingsHandler::getNetworkInfo() {
-    ADK_LOG_INFO("NetworkSettingsHandler::getNetworkInfo");
+void NetworkSettingsHandler::networkStateInfo(NetworkInfoReceived info) {
+    ADK_LOG_INFO("NetworkSettingsHandler::networkStateInfo");
 
-    NetworkInterfaceServerAttr eth_adapter_attr;
-    NetworkInterfaceServerAttr wifi_adapter_attr;
-    eth_adapter_attr = {};
-    wifi_adapter_attr = {};
-    OCEntityHandlerResult result = OC_EH_ERROR;
-    struct ifaddrs *addrs, *tmp;
+    NetworkServerAttr attr = {};
 
-    if (getifaddrs(&addrs) == -1) {
-        ADK_LOG_ERROR("NetworkSettingsHandler::getNetworkInfo coudln't get interface addresses");
-        return std::make_tuple(eth_adapter_attr, wifi_adapter_attr, result);
-    }
+    if (info.received_connectivity) {
+        if (info.connectivity == "wifi") {
+            AccessPointServerAttr access_point_attr = {};
+            NetworkInterfaceServerAttr wifi_adapter_attr = {};
 
-    tmp = addrs;
+            if (info.received_ssid)
+                access_point_attr.setSSID(info.ssid);
+            if (info.received_rssi)
+                access_point_attr.setRSSI(std::to_string(info.rssi));
+            attr.setAccessPoint(access_point_attr);
 
-    while (tmp != nullptr) {
-        if ((tmp->ifa_addr != nullptr) && (tmp->ifa_addr->sa_family == AF_INET)) {
-            std::string iface(tmp->ifa_name);
-
-            if (iface == "lo") {  // skip loopback interface
-                tmp = tmp->ifa_next;
-                continue;
-            } else if (iface.compare("eth0") == 0) {
-                char ip_address[INET_ADDRSTRLEN];
-                struct sockaddr_in* ipv4_addr;
-                ipv4_addr = reinterpret_cast<struct sockaddr_in*>(tmp->ifa_addr);
-                inet_ntop(AF_INET, &ipv4_addr->sin_addr, ip_address, INET_ADDRSTRLEN);
-                if (ip_address != nullptr) {
-                    eth_adapter_attr.setIPAddress(std::string(ip_address));
-                }
-                std::string mac_address = getMACAddress(iface);
-                if (!mac_address.empty()) {
-                    eth_adapter_attr.setMacAddress(mac_address);
-                }
-                eth_adapter_attr.setConnectedState(ip_address != nullptr);
-                result = OC_EH_OK;
-            } else if (iface.compare("wlan0") == 0) {
-                char ip_address[INET_ADDRSTRLEN];
-                struct sockaddr_in* ipv4_addr;
-                ipv4_addr = reinterpret_cast<struct sockaddr_in*>(tmp->ifa_addr);
-                inet_ntop(AF_INET, &ipv4_addr->sin_addr, ip_address, INET_ADDRSTRLEN);
-                if (ip_address != nullptr) {
-                    wifi_adapter_attr.setIPAddress(std::string(ip_address));
-                }
-                std::string mac_address = getMACAddress(iface);
-                if (!mac_address.empty()) {
-                    wifi_adapter_attr.setMacAddress(mac_address);
-                }
-                wifi_adapter_attr.setConnectedState(ip_address != nullptr);
-                result = OC_EH_OK;
-            } else {
-                ADK_LOG_ERROR("NetworkSettingsHandler::getNetworkInfo invalid interface: %s", iface.c_str());
+            if (info.received_mac_address)
+                wifi_adapter_attr.setMacAddress(info.mac_address);
+            if (info.received_ip_address) {
+                wifi_adapter_attr.setIPAddress(info.ip_address);
+                if (!info.ip_address.empty())
+                    wifi_adapter_attr.setConnectedState(true);
+                else
+                    wifi_adapter_attr.setConnectedState(false);
             }
+            attr.setWifiAdapter(wifi_adapter_attr);
+        } else if (info.connectivity == "ethernet") {
+            NetworkInterfaceServerAttr eth_adapter_attr = {};
+
+            if (info.received_mac_address)
+                eth_adapter_attr.setMacAddress(info.mac_address);
+            if (info.received_ip_address) {
+                eth_adapter_attr.setIPAddress(info.ip_address);
+                if (!info.ip_address.empty())
+                    eth_adapter_attr.setConnectedState(true);
+                else
+                    eth_adapter_attr.setConnectedState(false);
+            }
+            attr.setEthernetAdapter(eth_adapter_attr);
         }
-        tmp = tmp->ifa_next;
-    }
-    freeifaddrs(addrs);
-    return std::make_tuple(eth_adapter_attr, wifi_adapter_attr, result);
-}
-
-std::string NetworkSettingsHandler::getMACAddress(const std::string& iface) {
-    ADK_LOG_INFO("NetworkSettingsHandler::getMACAddress");
-    std::string filename = "/sys/class/net/";
-    filename += iface;
-    filename += "/address";
-
-    std::ifstream in_file(filename, std::ios::binary);
-    if (in_file.is_open()) {
-        std::string mac_address;
-        getline(in_file, mac_address);
-        in_file.close();
-        return mac_address;
-    }
-    ADK_LOG_ERROR("NetworkSettingsHandler::getMACAddress unable to open address file : %s", filename.c_str());
-    return {};
-}
-
-void NetworkSettingsHandler::wifiConnected(std::string ssid, int32_t rssi) {
-    ADK_LOG_INFO("NetworkSettingsHandler::wifiConnected");
-    OCRepresentation rep = {};
-    OCEntityHandlerResult result = OC_EH_ERROR;
-    access_point_.ssid = ssid;
-    access_point_.rssi = rssi;
-
-    std::tie(result, rep) = getNetworkSettings();
-    controller_->notifyNetworkSettings(rep);
-}
-
-void NetworkSettingsHandler::getSSIDAndRSSI(const std::string& iface) {
-    ADK_LOG_INFO("NetworkSettingsHandler::getSSIDAndRSSI interface %s", iface.c_str());
-    int sockfd;
-    char* id;
-    id = new char[IW_ESSID_MAX_SIZE + 1];
-
-    struct iwreq wreq;
-    memset(&wreq, 0, sizeof(struct iwreq));
-    wreq.u.essid.length = IW_ESSID_MAX_SIZE + 1;
-
-    snprintf(wreq.ifr_name, iface.size() + 1, "%s", iface.c_str());
-
-    if ((sockfd = socket(AF_INET, SOCK_DGRAM, 0)) == -1) {
-        ADK_LOG_ERROR("getSSIDAndRSSI Cannot open socket errno = %d, err desp: %s", errno, strerror(errno));
-
-        return;
     }
 
-    wreq.u.essid.pointer = id;
-    if (ioctl(sockfd, SIOCGIWESSID, &wreq) == -1) {
-        ADK_LOG_ERROR("getSSIDAndRSSI Get ESSID ioctl failed errno = %d, err descp: %s", errno, strerror(errno));
-        close(sockfd);
-        return;
-    }
-
-    char *ssid;
-    ssid = static_cast<char *>(wreq.u.essid.pointer);
-    access_point_.ssid = *ssid;
-
-    // get rssi
-    wreq.u.data.pointer = static_cast<iw_statistics*>(malloc(sizeof(iw_statistics)));
-    wreq.u.data.length = sizeof(iw_statistics);
-
-    if (ioctl(sockfd, SIOCGIWSTATS, &wreq) == -1) {
-        ADK_LOG_ERROR("getSSIDAndRSSI Invalid interface %s", iface.c_str());
-    } else if (((static_cast<iw_statistics*>(wreq.u.data.pointer))->qual.updated & IW_QUAL_DBM) > 0) {
-        int level = (static_cast<iw_statistics*>(wreq.u.data.pointer))->qual.level - 256;
-        access_point_.rssi = static_cast<int32_t>(level);
-    }
-    close(sockfd);
+    controller_->notifyNetworkSettings(attr.pack());
 }
 
 }  // namespace iotivity_iotsys

@@ -299,6 +299,32 @@ OCEntityHandlerResult VoiceUISettingsHandler::enableVoiceUIClient(SelectClientIn
 OCEntityHandlerResult VoiceUISettingsHandler::startAVSOnboarding() {
     ADK_LOG_INFO("VoiceUISettingsHandler::startAVSOnboarding");
 
+    // this code segmant handles case where onboarding is in progress
+    // and valid URL and Code are stored in DB
+    std::unique_ptr<adk::config::Config> config =
+        adk::config::Config::Create(VOICEUI_CONFIG_FILENAME);
+    if (config) {
+        std::string url;
+        std::string code;
+        if (config->Read(&url,
+                voiceUIFramework::voiceUIUtils::Keys::k_avs_authorization_url_)) {
+            if (config->Read(&code,
+                    voiceUIFramework::voiceUIUtils::Keys::k_avs_authorization_code_)) {
+                if (!url.empty() && !code.empty()) {
+                    ADK_LOG_INFO("VoiceUISettingsHandler::url %s code %s",
+                        url.c_str(), code.c_str());
+                    authenticateAvs(url, code);
+                    return OC_EH_OK;
+                } else {
+                    ADK_LOG_INFO(
+                        "VoiceUISettingsHandler:: valid url and code not available, starting onboarding");
+                }
+            }
+        }
+    }
+
+    // we dont have valid URL and CODE
+    // which means currently avs onboarding is not in progress, start onboarding
     if (!adk_ipc_->startOnboarding("AVS")) {
         return OC_EH_ERROR;
     }

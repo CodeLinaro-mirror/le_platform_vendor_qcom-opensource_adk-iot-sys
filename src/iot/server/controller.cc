@@ -131,7 +131,7 @@ OCStackResult Controller::init() {
             std::bind(&Controller::startZbJoiningPost, this, _1, _2),
         },
     };
-    resource_server_ = std::make_unique<ResourceServer>(cb);
+    resource_server_ = std::make_unique<ResourceServer>(cb, false);
     system_settings_handler_ = std::make_unique<SystemSettingsHandler>(this);
     network_settings_handler_ = std::make_unique<NetworkSettingsHandler>(this);
     bluetooth_settings_handler_ = std::make_unique<BluetoothSettingsHandler>(this);
@@ -308,10 +308,10 @@ CrudReturnType Controller::unpairBtDevicePost(
 
 CrudReturnType Controller::networkGet(const QueryParamsMap& /*qp*/) {
     ADK_LOG_INFO("Controller::networkGet");
-    OCEntityHandlerResult result = OC_EH_OK;
-    OCRepresentation rep;
-    std::tie(result, rep) = network_settings_handler_->getNetworkSettings();
-    return makeCrudReturn(result, rep);
+    if (!network_settings_handler_->getNetworkStateInfo()) {
+        return makeCrudReturn(OC_EH_ERROR);
+    }
+    return makeCrudReturn(OC_EH_OK);
 }
 
 CrudReturnType Controller::systemGet(const QueryParamsMap& /*qp*/) {

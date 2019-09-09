@@ -78,6 +78,9 @@ class AdkIpc {
     bool startOnboarding(const std::string& client);
     bool deleteVoiceUICredential(const std::string& client);
 
+    // Network state
+    bool getNetworkStateInfo();
+
     // Bluetooth settings
     bool enableBt(bool enable);
     bool startBtScan();
@@ -91,6 +94,7 @@ class AdkIpc {
     bool enterBtDiscoveryMode(int timeout_secs);
     bool getBtAdapterState();
     bool cancelBtDiscoveryMode();
+    bool setBTDeviceName(const std::string& device_friendly_name);
 
     // Zigbee settings
     bool enableZb(bool enable);
@@ -106,7 +110,7 @@ class AdkIpc {
     AdkIpc();
 
     // ipc signal listeners, each property has a listener
-    void wifiConnected(adk::msg::AdkMessage message);
+    void networkStateInfo(adk::msg::AdkMessage message);
 
     void btAdapterEnabled(adk::msg::AdkMessage message);
     void btAdapterDisabled(adk::msg::AdkMessage message);

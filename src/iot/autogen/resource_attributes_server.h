@@ -84,7 +84,6 @@ class AVSOnboardingErrorServerAttr {
     OCRepresentation pack() const;
     void unpack(const OCRepresentation& rep);
 
- private:
     Error errorFromString(const std::string& str) const;
     std::string errorToString(Error val) const;
 
@@ -395,7 +394,6 @@ class BtSignalServerAttr {
     OCRepresentation pack() const;
     void unpack(const OCRepresentation& rep);
 
- private:
     Name nameFromString(const std::string& str) const;
     std::string nameToString(Name val) const;
 
@@ -437,7 +435,7 @@ class BluetoothServerAttr {
         return error_;
     }
 
-    std::vector<BtDeviceServerAttr> getPairedDevices() const {
+    std::vector<BtDeviceStatusServerAttr> getPairedDevices() const {
         return paired_devices_;
     }
 
@@ -473,7 +471,7 @@ class BluetoothServerAttr {
         packed_attributes_.emplace(kError);
     }
 
-    void setPairedDevices(std::vector<BtDeviceServerAttr> paired_devices) {
+    void setPairedDevices(std::vector<BtDeviceStatusServerAttr> paired_devices) {
         paired_devices_ = std::move(paired_devices);
         packed_attributes_.emplace(kPairedDevices);
     }
@@ -500,7 +498,6 @@ class BluetoothServerAttr {
     OCRepresentation pack() const;
     void unpack(const OCRepresentation& rep);
 
- private:
     AdapterState adapterStateFromString(const std::string& str) const;
     std::string adapterStateToString(AdapterState val) const;
     Discoverable discoverableFromString(const std::string& str) const;
@@ -514,7 +511,7 @@ class BluetoothServerAttr {
     BtDeviceStatusServerAttr connected_state_;
     Discoverable discoverable_;
     BtErrorServerAttr error_;
-    std::vector<BtDeviceServerAttr> paired_devices_;
+    std::vector<BtDeviceStatusServerAttr> paired_devices_;
     BtDeviceStatusServerAttr paired_state_;
     BtDeviceServerAttr scan_result_;
     BtSignalServerAttr signal_;
@@ -1162,7 +1159,6 @@ class ZbSignalServerAttr {
     OCRepresentation pack() const;
     void unpack(const OCRepresentation& rep);
 
- private:
     SignalName signalNameFromString(const std::string& str) const;
     std::string signalNameToString(SignalName val) const;
 
@@ -1255,7 +1251,6 @@ class ZigbeeServerAttr {
     OCRepresentation pack() const;
     void unpack(const OCRepresentation& rep);
 
- private:
     AdapterState adapterStateFromString(const std::string& str) const;
     std::string adapterStateToString(AdapterState val) const;
     CoordinatorState coordinatorStateFromString(const std::string& str) const;
