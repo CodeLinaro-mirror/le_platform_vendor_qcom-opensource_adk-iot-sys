@@ -463,7 +463,7 @@ bool AdkIpc::getBtAdapterState() {
 bool AdkIpc::cancelBtDiscoveryMode() {
     ADK_LOG_INFO("AdkIpc::cancelBtDiscoveryMode");
     adk::msg::AdkMessage message;
-    message.mutable_connectivity_bt_setdiscoverable();
+    message.mutable_connectivity_bt_exitdiscoverable();
     if (!message_service_.Send(message)) {
         ADK_LOG_ERROR("AdkIpc::cancelBtDiscoveryMode failed to send the ipc signal");
         return false;
@@ -866,6 +866,14 @@ void AdkIpc::btAdapterState(adk::msg::AdkMessage message) {
     } else if (message.connectivity_bt_state().status() == "disabled") {
         bt_settings_listener_->btAdapterState(false);
         ADK_LOG_INFO("AdkIpc::btAdapterState disabled");
+    } else if (message.connectivity_bt_state().has_discoverable()) {
+        if (message.connectivity_bt_state().discoverable() == true){
+            bt_settings_listener_->btDeviceDiscoverabilityStateChanged(true);
+            ADK_LOG_INFO("AdkIpc::btAdapterState discoverable true");
+        } else if (message.connectivity_bt_state().discoverable() == false) {
+            bt_settings_listener_->btDeviceDiscoverabilityStateChanged(false);
+            ADK_LOG_INFO("AdkIpc::btAdapterState discoverable false");
+        }
     } else {
         ADK_LOG_ERROR("AdkIpc::btAdapterState invalid state received: %s",
             message.connectivity_bt_state().status().c_str());
