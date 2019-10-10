@@ -32,6 +32,9 @@
 
 #include "iot/autogen/resource_attributes_server.h"
 
+namespace adk {
+namespace iotivity_iotsys {
+
 struct NetworkInfoReceived {
     bool received_connectivity;
     std::string connectivity;
@@ -44,9 +47,6 @@ struct NetworkInfoReceived {
     bool received_mac_address;
     std::string mac_address;
 };
-
-namespace adk {
-namespace iotivity_iotsys {
 
 class NetworkSettingsListener {
  public:
