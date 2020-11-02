@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.1)
 # C needed to find Threads with cmake 3.3 (not needed with 3.5+)
 project(iotsys LANGUAGES CXX C)
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -21,7 +21,7 @@ find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(IOTIVITY REQUIRED iotivity)
 
-pkg_check_modules(DBUSCPP dbus-cpp>=5.0 REQUIRED)
+pkg_check_modules(SDBUSCPP sdbus-c++>=0.8 REQUIRED)
 pkg_check_modules(ADK_MESSAGE_SERVICE adk-message-service REQUIRED)
 
 find_library(ADK_CONFIG_LIB adk-config)
@@ -69,7 +69,6 @@ target_include_directories(${PROJECT_LIBNAME} PUBLIC
     ${ADK_CONFIG_INCLUDE}
     )
 target_include_directories(${PROJECT_LIBNAME} SYSTEM PUBLIC
-    ${DBUSCPP_INCLUDE_DIRS}
     ${IOTIVITY_INCLUDE_DIRS}
     )
 target_include_directories(${PROJECT_NAME} PRIVATE $<TARGET_PROPERTY:${PROJECT_LIBNAME},INCLUDE_DIRECTORIES>)
@@ -77,13 +76,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE $<TARGET_PROPERTY:${PROJECT_L
 set(PROJECT_LIBNAME_LDFLAGS
     ${ADK_IPC_LIB}
     ${ADK_CONFIG_LIB}
-    ${DBUSCPP_LDFLAGS}
     ${IOTIVITY_LDFLAGS}
     ${ADK_MESSAGE_SERVICE_LIBRARIES}
-    )
-
-target_compile_options(${PROJECT_LIBNAME} PUBLIC
-    ${DBUSCPP_CFLAGS_OTHER}
     )
 
 target_link_libraries(${PROJECT_NAME} ${PROJECT_LIBNAME_LDFLAGS} Threads::Threads)
