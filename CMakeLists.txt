@@ -69,7 +69,6 @@ target_include_directories(${PROJECT_LIBNAME} PUBLIC
     ${ADK_CONFIG_INCLUDE}
     )
 target_include_directories(${PROJECT_LIBNAME} SYSTEM PUBLIC
-    ${SDBUSCPP_INCLUDE_DIRS}
     ${IOTIVITY_INCLUDE_DIRS}
     )
 target_include_directories(${PROJECT_NAME} PRIVATE $<TARGET_PROPERTY:${PROJECT_LIBNAME},INCLUDE_DIRECTORIES>)
@@ -77,13 +76,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE $<TARGET_PROPERTY:${PROJECT_L
 set(PROJECT_LIBNAME_LDFLAGS
     ${ADK_IPC_LIB}
     ${ADK_CONFIG_LIB}
-    ${SDBUSCPP_LDFLAGS}
     ${IOTIVITY_LDFLAGS}
     ${ADK_MESSAGE_SERVICE_LIBRARIES}
-    )
-
-target_compile_options(${PROJECT_LIBNAME} PUBLIC
-    ${SDBUSCPP_CFLAGS_OTHER}
     )
 
 target_link_libraries(${PROJECT_NAME} ${PROJECT_LIBNAME_LDFLAGS} Threads::Threads)
